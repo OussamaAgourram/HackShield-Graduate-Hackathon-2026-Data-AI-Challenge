@@ -1,3 +1,81 @@
+# VeriClaim - explainable claim triage (HackShield 2026, challenge E2)
+
+This branch builds the prototype in parts. Each part is pushed only when it installs, passes its tests
+and is documented. The organisers' original README is kept unchanged below.
+
+## Status
+
+| Part | Content | State |
+| --- | --- | --- |
+| 1 | Foundations: settings, data contracts, extra policy record | done |
+| 2 | Intake: claim validation and bilingual text parsing | next |
+| 3 | Specialist readers: form, policy, estimate (text, PDF, OCR), photos | planned |
+| 4 | Contract retrieval (RAG) and eligibility rules | planned |
+| 5 | Fraud signals and consistency checks | planned |
+| 6 | Blind arbiter, citation validator, orchestrator | planned |
+| 7 | Command line, API and web demo | planned |
+| 8 | Evaluation: test split, perturbations, metrics | planned |
+| 9 | Report and full documentation | planned |
+
+## Install
+
+Python 3.10 or newer. Part 1 tested on Windows (Python 3.12) and Linux (Python 3.11).
+
+Windows (PowerShell):
+
+```powershell
+python -m venv .venv
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass   # only if activation is blocked; this window only
+.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+pytest
+```
+
+macOS / Linux:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+```
+
+## Part 1 - foundations
+
+| File | Role |
+| --- | --- |
+| `pyproject.toml` | makes the project installable (`pip install -e .`) and lists its dependencies |
+| `vericlaim/config.py` | every file path and every threshold that can change a decision, in one place (frozen at run time) |
+| `vericlaim/schemas.py` | typed data models: claim, evidence, EvidenceStore, error states, decision record |
+| `contracts/decision-record.schema.json` | JSON Schema of our final decision, generated from `DecisionRecord` |
+| `data/vericlaim/policies-extra.json` | adds policy `POL-SYN-001`, used by the starter demo claim but absent from the starter policies |
+| `tests/test_foundations.py` | checks the points below |
+
+Technical choices:
+
+- **The organisers' EvidenceStore contract is kept as is.** Our model validates against
+  `contracts/evidence-store.schema.json`; we only *add* fields (`errors`, fraud signal details,
+  consistency issues), never change required ones. The test suite loads the organisers' own example
+  store and checks it passes their schema.
+- **Malformed evidence is rejected at creation**: ids must match `ev-[a-z0-9-]+`, confidence must be
+  between 0 and 1, source types are those of the contract, and an id cannot be used twice.
+- **Explicit error states** (`invalid_input`, `low_quality`, `extraction_failed`, `citation_invalid`,
+  `needs_human_review`, plus `stage_failed` when a component crashes). An error that makes a piece of
+  evidence unusable blocks automatic payment.
+- **All thresholds live in `config.py`** so business rules are visible and documented. They are our
+  priors, not calibrated values.
+
+## Tools and external services
+
+No external AI service or API key is needed to install, test or run this part. The team used an AI
+coding assistant (Claude, Anthropic) during development for implementation support and code review;
+design choices, tests and results were reviewed and validated by the team.
+
+Assumption: the effective dates of `POL-SYN-001` (2026-01-01 to 2026-12-31) are ours, copied from
+`POL-SYN-AUTO-001`; the starter kit does not give them.
+
+---
+
 # VeriClaim Hackathon
 
 VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.

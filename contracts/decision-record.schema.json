@@ -1,0 +1,311 @@
+{
+  "$defs": {
+    "Assertion": {
+      "properties": {
+        "evidence_id": {
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "attribute": {
+          "title": "Attribute",
+          "type": "string"
+        },
+        "op": {
+          "default": "==",
+          "enum": [
+            "==",
+            "is_true",
+            "is_false",
+            ">=",
+            "<=",
+            "in",
+            "exists"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "value": {
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "attribute"
+      ],
+      "title": "Assertion",
+      "type": "object"
+    },
+    "ErrorState": {
+      "description": "Explicit, observable failure states (ARCHITECTURE.md).",
+      "enum": [
+        "invalid_input",
+        "low_quality",
+        "extraction_failed",
+        "citation_invalid",
+        "needs_human_review",
+        "stage_failed"
+      ],
+      "title": "ErrorState",
+      "type": "string"
+    },
+    "PipelineError": {
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/ErrorState"
+        },
+        "stage": {
+          "title": "Stage",
+          "type": "string"
+        },
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        },
+        "source_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Ref"
+        }
+      },
+      "required": [
+        "state",
+        "stage",
+        "detail"
+      ],
+      "title": "PipelineError",
+      "type": "object"
+    },
+    "RationaleStep": {
+      "description": "One sentence of the arbiter's reasoning.\n\n`cites` must exist in the EvidenceStore (evidence ids) or in the clause index (clause ids).\n`assertions` let the validator check that a cited evidence actually *supports* the sentence:\neach assertion is (evidence_id, attribute, op, value).",
+      "properties": {
+        "step": {
+          "title": "Step",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "cites": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Cites",
+          "type": "array"
+        },
+        "assertions": {
+          "items": {
+            "$ref": "#/$defs/Assertion"
+          },
+          "title": "Assertions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "step",
+        "text"
+      ],
+      "title": "RationaleStep",
+      "type": "object"
+    },
+    "StageTrace": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "status": {
+          "default": "ok",
+          "enum": [
+            "ok",
+            "degraded",
+            "failed",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "ms": {
+          "default": 0.0,
+          "title": "Ms",
+          "type": "number"
+        },
+        "detail": {
+          "default": "",
+          "title": "Detail",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "StageTrace",
+      "type": "object"
+    }
+  },
+  "description": "Final output. Field names follow RESULTS_EXPECTATIONS.md; extras are additive.",
+  "properties": {
+    "claim_id": {
+      "title": "Claim Id",
+      "type": "string"
+    },
+    "decision": {
+      "enum": [
+        "covered",
+        "not_covered",
+        "undetermined"
+      ],
+      "title": "Decision",
+      "type": "string"
+    },
+    "route": {
+      "enum": [
+        "automatic",
+        "human_review",
+        "fraud_review"
+      ],
+      "title": "Route",
+      "type": "string"
+    },
+    "status": {
+      "default": "ok",
+      "enum": [
+        "ok",
+        "invalid_input",
+        "degraded"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "fraud_score": {
+      "title": "Fraud Score",
+      "type": "number"
+    },
+    "fraud_risk": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "unknown"
+      ],
+      "title": "Fraud Risk",
+      "type": "string"
+    },
+    "fraud_signals": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Fraud Signals",
+      "type": "array"
+    },
+    "eligible_amount_eur": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Eligible Amount Eur"
+    },
+    "deductible_eur": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Deductible Eur"
+    },
+    "citations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Citations",
+      "type": "array"
+    },
+    "clause_citations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Clause Citations",
+      "type": "array"
+    },
+    "confidence": {
+      "title": "Confidence",
+      "type": "number"
+    },
+    "needs_human_review": {
+      "title": "Needs Human Review",
+      "type": "boolean"
+    },
+    "review_reasons": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Review Reasons",
+      "type": "array"
+    },
+    "explanation": {
+      "title": "Explanation",
+      "type": "string"
+    },
+    "rationale": {
+      "items": {
+        "$ref": "#/$defs/RationaleStep"
+      },
+      "title": "Rationale",
+      "type": "array"
+    },
+    "errors": {
+      "items": {
+        "$ref": "#/$defs/PipelineError"
+      },
+      "title": "Errors",
+      "type": "array"
+    },
+    "letter": {
+      "default": "",
+      "title": "Letter",
+      "type": "string"
+    },
+    "trace": {
+      "items": {
+        "$ref": "#/$defs/StageTrace"
+      },
+      "title": "Trace",
+      "type": "array"
+    },
+    "total_ms": {
+      "default": 0.0,
+      "title": "Total Ms",
+      "type": "number"
+    }
+  },
+  "required": [
+    "claim_id",
+    "decision",
+    "route",
+    "fraud_score",
+    "fraud_risk",
+    "confidence",
+    "needs_human_review",
+    "explanation"
+  ],
+  "title": "VeriClaim DecisionRecord",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}
