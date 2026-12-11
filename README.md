@@ -1,25 +1,44 @@
-# VeriClaim - explainable claim triage (HackShield 2026, challenge E2)
+# VeriClaim - explainable, traceable motor-insurance claim triage
 
-This branch builds the prototype in parts. Each part is pushed only when it installs, passes its tests
-and is documented. The organisers' original README is kept unchanged below.
+HackShield Graduate Hackathon 2026, challenge E2 - team **VibeSolve**, branch `BRANCH_VibeSolve`.
 
-## Status
+VeriClaim receives a motor-insurance claim file (claim form, damage photos, repair estimate as text, PDF or
+scan, policy and contract) and returns a decision that can be checked line by line:
 
-| Part | Content | State |
-| --- | --- | --- |
-| 1 | Foundations: settings, data contracts, extra policy record | done |
-| 2 | Intake: claim validation and bilingual text parsing | next |
-| 3 | Specialist readers: form, policy, estimate (text, PDF, OCR), photos | planned |
-| 4 | Contract retrieval (RAG) and eligibility rules | planned |
-| 5 | Fraud signals and consistency checks | planned |
-| 6 | Blind arbiter, citation validator, orchestrator | planned |
-| 7 | Command line, API and web demo | planned |
-| 8 | Evaluation: test split, perturbations, metrics | planned |
-| 9 | Report and full documentation | planned |
+- **decision**: `covered` (with the payable amount), `not_covered` or `undetermined`;
+- **route**: `automatic`, `human_review` or `fraud_review`;
+- **fraud-risk index** built from explainable signals, used to prioritise verification, never as an accusation;
+- **rationale** in which every statement cites evidence ids and contract clauses, and a **draft letter**.
 
-## Install
+Specialist components read the files and record each finding as evidence with an id, a source and a confidence
+in a shared **EvidenceStore** (the organisers' contract). The decision is taken by a **blind arbiter** that reads
+the EvidenceStore only, never a raw file, and a **validator** rejects any decision that cites missing evidence, a
+clause that was not retrieved, or a statement contradicted by the evidence.
 
-Python 3.10 or newer. Part 1 tested on Windows (Python 3.12) and Linux (Python 3.11).
+## Results
+
+Held-out synthetic test split (n = 300, seed 2026), code frozen before the run. Full details in
+`results/evaluation/RESULTS.md`, `docs/EVALUATION_PROTOCOL.md` and `report/VeriClaim_Report.pdf`.
+
+| Measure | Value |
+| --- | --- |
+| Four supplied cases and starter demo claim | all as expected: covered / human review (missing estimate) / fraud review / not covered, with the required clauses |
+| Decision accuracy / route accuracy | 98.7 % / 90.0 % |
+| False automatic approvals / missed reviews | 0 / 0 (baseline "always automatic": 193 false approvals) |
+| Automatic / human review / fraud review | 52.7 % / 33.3 % / 14.0 % |
+| Fraud index AUC; precision and recall of the fraud-review route | 0.992; 1.00 and 0.62 (recall 1.00 if any review route counts) |
+| Citations that exist / that support the conclusion | 100 % / 100 % |
+| Robustness suite (13 perturbations, 260 cases) | 0 crashes, 0 unsafe automatic payments |
+| Latency per claim (2 CPU cores, no network) | mean 25 ms, median 4 ms, p95 230 ms |
+
+**How to read these numbers.** The four supplied cases are the organisers' data. The 450 additional claims
+(dev and test splits) are produced by our own seeded generator, because four cases cannot measure accuracy,
+false positives or robustness. The results therefore measure how well the pipeline recovers the generator's
+scenarios, not performance on real claims. See *Limitations*.
+
+## Installation
+
+Python 3.10 or newer.
 
 Windows (PowerShell):
 
@@ -27,8 +46,7 @@ Windows (PowerShell):
 python -m venv .venv
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass   # only if activation is blocked; this window only
 .venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
-pytest
+pip install -e ".[api,eval,dev]"
 ```
 
 macOS / Linux:
@@ -36,45 +54,111 @@ macOS / Linux:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev]"
-pytest
+pip install -e ".[api,eval,dev]"
 ```
 
-## Part 1 - foundations
+Optional: the Tesseract OCR program reads scanned estimates (Windows installer from the UB Mannheim build,
+`brew install tesseract`, or `sudo apt-get install tesseract-ocr`). Without it, scanned estimates are reported
+as `low_quality` and the claim is sent to human review; nothing crashes.
 
-| File | Role |
+## Running
+
+| Command | What it does |
 | --- | --- |
-| `pyproject.toml` | makes the project installable (`pip install -e .`) and lists its dependencies |
-| `vericlaim/config.py` | every file path and every threshold that can change a decision, in one place (frozen at run time) |
-| `vericlaim/schemas.py` | typed data models: claim, evidence, EvidenceStore, error states, decision record |
-| `contracts/decision-record.schema.json` | JSON Schema of our final decision, generated from `DecisionRecord` |
-| `data/vericlaim/policies-extra.json` | adds policy `POL-SYN-001`, used by the starter demo claim but absent from the starter policies |
-| `tests/test_foundations.py` | checks the points below |
+| `python -m vericlaim demo` | processes the four supplied cases and the starter demo claim; writes `results/official/` and `results/example-decision.json` |
+| `python -m vericlaim run data/sample-claim` | processes one claim (a folder, a `claim.json`, or `data/synthetic-dataset/claims.json`); `--out DIR` saves the JSON outputs |
+| `python -m vericlaim blind-check results/official/CLM-SYN-003.evidence-store.json` | runs the arbiter alone on a saved EvidenceStore, showing it needs no raw file |
+| `python -m vericlaim serve` | web demo at http://127.0.0.1:8000: decision, fraud signals, citations, evidence table, trace, degraded-file selector, upload |
+| `pytest` | 169 automated tests, offline |
+| `python -m vericlaim eval` | regenerates the seeded dev and test splits and writes `results/evaluation/metrics.json` (a few minutes) |
+| `python scripts/build_report.py` | rebuilds `report/VeriClaim_Report.pdf` from the results files |
 
-Technical choices:
+After installation the `vericlaim` command can be used in place of `python -m vericlaim`.
 
-- **The organisers' EvidenceStore contract is kept as is.** Our model validates against
-  `contracts/evidence-store.schema.json`; we only *add* fields (`errors`, fraud signal details,
-  consistency issues), never change required ones. The test suite loads the organisers' own example
-  store and checks it passes their schema.
-- **Malformed evidence is rejected at creation**: ids must match `ev-[a-z0-9-]+`, confidence must be
-  between 0 and 1, source types are those of the contract, and an id cannot be used twice.
-- **Explicit error states** (`invalid_input`, `low_quality`, `extraction_failed`, `citation_invalid`,
-  `needs_human_review`, plus `stage_failed` when a component crashes). An error that makes a piece of
-  evidence unusable blocks automatic payment.
-- **All thresholds live in `config.py`** so business rules are visible and documented. They are our
-  priors, not calibrated values.
+## Architecture
+
+![Architecture](docs/architecture.svg)
+
+| Stage | Component | Method |
+| --- | --- | --- |
+| Intake | `ingest.py` | reads the nested demo layout and the flat dataset layout; validates dates, amounts, policy and files |
+| Readers | `agents/form_agent.py`, `policy_agent.py` | bilingual (FR/EN) lexicon: negation-aware incident type, damage zones, dates, amounts |
+| | `agents/document_agent.py` | estimate from text, PDF text layer, or Tesseract OCR for scans; total, date and zone |
+| | `agents/image_agent.py` | SVG: damage area relative to the vehicle gives a severity band; raster: resolution, sharpness, brightness, EXIF date; detector interface for a trained model |
+| Contract | `rag/contract.py`, `agents/clause_agent.py` | clause-aware retrieval, BM25 and TF-IDF fused by reciprocal rank fusion, abstention when no clause is relevant |
+| Rules | `agents/eligibility_agent.py` | policy period, collision cover, mechanical-failure exclusion (clause C-02) |
+| Risk | `agents/fraud_agent.py`, `consistency_agent.py` | 13 signals (amount gap, estimate dated before the incident, zone mismatch, early claim, late report, history...) combined by noisy-OR; cross-modal consistency |
+| Decision | `agents/arbiter.py` | ordered rules over the EvidenceStore only; optional LLM backend behind the same validator |
+| Control | `validator.py` | ids exist, clauses retrieved, assertions true; decision invariants (no payment with degraded evidence or non-low risk) |
+| Output | `orchestrator.py`, `letter.py` | decision record (JSON Schema in `contracts/`), stage trace, draft letter |
+
+The orchestrator is deterministic Python: a fixed graph, with the document and image readers running in
+parallel. A component that fails produces a `stage_failed` error instead of stopping the run.
+
+**Error states.** `invalid_input`, `low_quality`, `extraction_failed`, `citation_invalid`,
+`needs_human_review`, `stage_failed`. Any error that leaves evidence unusable blocks automatic payment.
+
+**Routing.** A contract exclusion gives `not_covered`. High fraud risk or a material contradiction (for example
+an estimate dated before the incident) gives `fraud_review`. Missing or degraded evidence, ambiguity, an
+amount above 10 000 EUR or low confidence gives `human_review`. Otherwise the claim is `covered` and paid
+automatically: estimate minus deductible. All thresholds are in `vericlaim/config.py`.
+
+## Data
+
+| Source | Use |
+| --- | --- |
+| `data/synthetic-dataset/` (organisers) | four claims, policies, contract, expected results: functional acceptance |
+| `data/sample-claim/` (organisers) | demo claim with three photos and an estimate |
+| `data/vericlaim/policies-extra.json` | policy `POL-SYN-001`, referenced by the demo claim but absent from the starter policies; its dates (2026-01-01 to 2026-12-31) are our assumption |
+| Seeded generator (`vericlaim/evaluation/`) | 150 dev and 300 test claims written as real files (text, PDF, scans, SVG and raster photos) with 13 scenarios and noise; `data/generated/` is not committed and is regenerated by `python -m vericlaim eval --regenerate` |
+| VehiDE | recommended by the organisers; not used (not reachable from our development environment) |
+
+## Limitations and next steps
+
+- Evaluation data beyond the four supplied cases is generated by us; real claims will contain cases the
+  generator does not cover.
+- No trained damage detector is bundled. Real photographs are reported as "not assessed" and the claim goes to
+  human review. Next step: train a detector on VehiDE and plug it into the existing `DamageDetector` interface.
+- Fraud weights and thresholds are expert priors, not calibrated. Hard fraud patterns reach the fraud-review
+  route in a minority of cases; the others are sent to human review with their signals listed.
+- Contract retrieval is lexical; a long contract would need embeddings and re-ranking.
+- The optional LLM arbiter is tested with scripted responses only, not against a live model.
+- The fraud-review "contradictions" rationale step cites its evidence but carries no machine-checked assertion.
+
+## Repository layout
+
+```text
+vericlaim/      pipeline: intake, agents, retrieval, arbiter, validator, orchestrator, CLI, API, web demo, evaluation
+contracts/      evidence-store.schema.json (organisers) and decision-record.schema.json (ours)
+data/vericlaim/ additional policy record
+tests/          169 pytest tests
+results/        official/ (decision and EvidenceStore per supplied case), evaluation/ (metrics, predictions, errors)
+docs/           evaluation protocol, architecture diagram
+notebooks/      01_arbiter.ipynb: walkthrough of the arbiter and the validator on the supplied cases
+report/         PDF report, figures, team.json
+scripts/        figures, results summary, supplementary checks, report builder
+```
 
 ## Tools and external services
 
-No external AI service or API key is needed to install, test or run this part. The team used an AI
-coding assistant (Claude, Anthropic) during development for implementation support and code review;
-design choices, tests and results were reviewed and validated by the team.
+No external AI service or API key is needed to install, test or run the prototype. The team used an AI
+coding assistant (Claude, Anthropic) during development for implementation support and code review; design
+choices, tests and results were reviewed and validated by the team.
 
-Assumption: the effective dates of `POL-SYN-001` (2026-01-01 to 2026-12-31) are ours, copied from
-`POL-SYN-AUTO-001`; the starter kit does not give them.
+## Development history
+
+| Commit | Content |
+| --- | --- |
+| Part 1 | foundations: settings, data contracts, extra policy record |
+| Part 2 | claim intake and specialist readers |
+| Part 3 | contract retrieval, eligibility, fraud and consistency |
+| Part 4 | blind arbiter, citation validator, orchestrator, command line |
+| Part 5 | evaluation harness, API and web demo |
+| Part 6 | documentation, report, figures and walkthrough notebook |
 
 ---
+
+# Starter kit (original README)
 
 # VeriClaim Hackathon
 

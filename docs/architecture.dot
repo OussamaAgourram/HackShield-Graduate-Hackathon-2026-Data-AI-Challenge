@@ -1,0 +1,37 @@
+digraph vericlaim {
+  rankdir=TB; nodesep=0.28; ranksep=0.42; splines=ortho; newrank=true;
+  graph [fontname="Inter", fontsize=11, pad=0.2, bgcolor="white"];
+  node  [fontname="Inter", fontsize=10.5, shape=box, style="rounded,filled", fillcolor="#f4f6f9", color="#9aa5b1", penwidth=1.1, margin="0.14,0.07"];
+  edge  [fontname="Inter", fontsize=9, color="#5d6b7a", arrowsize=0.7];
+
+  claim  [label="Claim file\nclaim.json + photos + estimate (txt / PDF / scan)\ncontract clauses C-01..C-05", fillcolor="#ffffff"];
+  valid  [label="validate  (schema, dates, policy lookup, files)\nclaim-level problem => stop, human review\nfile-level problem => flagged, not blocking", fillcolor="#e8eef7", color="#257de0"];
+
+  subgraph cluster_spec {
+    label=""; style="rounded,dashed"; color="#c2c2c2";
+    form   [label="form agent\ndate, type FR/EN,\ndescription, amount"];
+    policy [label="policy agent\nperiod, coverage,\ndeductible"];
+    doc    [label="document agent\ntxt / PDF text layer /\nOCR of scans"];
+    img    [label="image agent\nSVG geometry, raster quality,\npluggable damage detector"];
+  }
+
+  {rank=same; form -> policy -> doc -> img [style=invis];}
+  elig   [label="eligibility agent\neligible = yes / no / unknown\n(period, collision cover, mechanical)"];
+  fraud  [label="fraud aggregator\n13 signals S01-S13,\nnoisy-OR score, risk level"];
+  cons   [label="consistency auditor\nconsistent / ambiguous /\ninconsistent"];
+  clause [label="clause agent  (contract RAG)\nBM25 + TF-IDF, RRF,\nabstains if no clause matches"];
+
+  store  [label="EvidenceStore  (validated JSON, contracts/evidence-store.schema.json)\nevidences with ids, confidence, source  |  fraud  |  consistency  |  errors", fillcolor="#fff4e0", color="#f47230", penwidth=1.6];
+
+  arb    [label="BLIND arbiter  (reads only the EvidenceStore)\nrule-based by default  |  optional LLM backend", fillcolor="#e8eef7", color="#257de0"];
+  val    [label="citation validator + decision invariants\nL1 id exists | L2 clause retrieved | L3 assertion true\ninvalid => regenerate (LLM) => reject => human review", fillcolor="#e8eef7", color="#257de0"];
+  out    [label="Decision record + letter\ncovered / not_covered / undetermined\nroute: automatic | human_review | fraud_review\ncitations, confidence, rationale, trace", fillcolor="#e3f3e9", color="#1c7c54", penwidth=1.6];
+
+  claim -> valid;
+  valid -> form; valid -> policy; valid -> doc; valid -> img;
+  form -> elig; policy -> elig; doc -> elig; img -> elig;
+  elig -> fraud; fraud -> cons; cons -> clause;
+  clause -> store;
+  store -> arb; arb -> val; val -> out;
+  val -> arb [xlabel="rejected", constraint=false, style=dashed];
+}
