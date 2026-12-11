@@ -1,0 +1,1821 @@
+[
+ {
+  "claim_id": "CLM-GEN-T0037",
+  "scenario": "fraud_zone_mismatch",
+  "difficulty": "hard",
+  "is_fraud": true,
+  "label_decision": "undetermined",
+  "label_route": "fraud_review",
+  "label_amount": null,
+  "required_clauses": [
+   "C-04"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.58,
+  "fraud_risk": "medium",
+  "signals": [
+   "S01",
+   "S07",
+   "S13"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-left-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 2.82,
+  "stage_ms": {
+   "validate": 0.02,
+   "form_agent": 0.37,
+   "policy_agent": 0.02,
+   "document_agent": 0.73,
+   "image_agent": 1.13,
+   "eligibility_agent": 0.04,
+   "fraud_aggregator": 0.1,
+   "consistency_auditor": 0.01,
+   "clause_agent": 0.29,
+   "arbiter": 0.07,
+   "letter": 0.01
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2026-10-21 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (4160 EUR) is consistent with the declared amount (5970 EUR). The policy deductible of 300 EUR is subtracted from the eligible repair amount: 4160 - 300 = 3860 EUR [C-05].",
+  "review_reasons": [
+   "risk_indicators: score 0.58 (medium) from S01, S07, S13",
+   "ambiguity: S01: declared 5970 EUR vs estimate 4160 EUR (44% gap); S07: photos show damage on left while the claim describes front; S13: estimate covers left but the claim describes front"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0040",
+  "scenario": "fraud_amount",
+  "difficulty": "hard",
+  "is_fraud": true,
+  "label_decision": "undetermined",
+  "label_route": "fraud_review",
+  "label_amount": null,
+  "required_clauses": [
+   "C-04"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.37,
+  "fraud_risk": "medium",
+  "signals": [
+   "S01",
+   "S11"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-rear-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 2.69,
+  "stage_ms": {
+   "validate": 0.02,
+   "form_agent": 0.34,
+   "policy_agent": 0.02,
+   "document_agent": 0.65,
+   "image_agent": 0.99,
+   "eligibility_agent": 0.08,
+   "fraud_aggregator": 0.11,
+   "consistency_auditor": 0.01,
+   "clause_agent": 0.3,
+   "arbiter": 0.1,
+   "letter": 0.01
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2026-04-04 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (2100 EUR) is consistent with the declared amount (3250 EUR). The policy deductible of 500 EUR is subtracted from the eligible repair amount: 2100 - 500 = 1600 EUR [C-05].",
+  "review_reasons": [
+   "risk_indicators: score 0.37 (medium) from S01, S11",
+   "ambiguity: S01: declared 3250 EUR vs estimate 2100 EUR (55% gap)"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0042",
+  "scenario": "fraud_composite",
+  "difficulty": "easy",
+  "is_fraud": true,
+  "label_decision": "undetermined",
+  "label_route": "fraud_review",
+  "label_amount": null,
+  "required_clauses": [
+   "C-04"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.59,
+  "fraud_risk": "medium",
+  "signals": [
+   "S01",
+   "S08",
+   "S09",
+   "S10"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-front-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 3.76,
+  "stage_ms": {
+   "validate": 0.03,
+   "form_agent": 0.45,
+   "policy_agent": 0.02,
+   "document_agent": 0.93,
+   "image_agent": 1.94,
+   "eligibility_agent": 0.05,
+   "fraud_aggregator": 0.08,
+   "consistency_auditor": 0.01,
+   "clause_agent": 0.24,
+   "arbiter": 0.07,
+   "letter": 0.01
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2025-12-16 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (7830 EUR) is consistent with the declared amount (10600 EUR). The policy deductible of 200 EUR is subtracted from the eligible repair amount: 7830 - 200 = 7630 EUR [C-05].",
+  "review_reasons": [
+   "risk_indicators: score 0.59 (medium) from S01, S08, S09, S10",
+   "ambiguity: S01: declared 10600 EUR vs estimate 7830 EUR (35% gap)"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0044",
+  "scenario": "clean_collision",
+  "difficulty": "hard",
+  "is_fraud": false,
+  "label_decision": "covered",
+  "label_route": "automatic",
+  "label_amount": 1960.0,
+  "required_clauses": [
+   "C-01",
+   "C-05"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.25,
+  "fraud_risk": "low",
+  "signals": [
+   "S01"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-rear-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 3.04,
+  "stage_ms": {
+   "validate": 0.02,
+   "form_agent": 0.33,
+   "policy_agent": 0.02,
+   "document_agent": 0.79,
+   "image_agent": 1.36,
+   "eligibility_agent": 0.06,
+   "fraud_aggregator": 0.09,
+   "consistency_auditor": 0.01,
+   "clause_agent": 0.25,
+   "arbiter": 0.07,
+   "letter": 0.01
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2027-03-31 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (2460 EUR) is consistent with the declared amount (3210 EUR). The policy deductible of 500 EUR is subtracted from the eligible repair amount: 2460 - 500 = 1960 EUR [C-05].",
+  "review_reasons": [
+   "ambiguity: S01: declared 3210 EUR vs estimate 2460 EUR (30% gap)"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0053",
+  "scenario": "clean_collision",
+  "difficulty": "hard",
+  "is_fraud": false,
+  "label_decision": "covered",
+  "label_route": "automatic",
+  "label_amount": 360.0,
+  "required_clauses": [
+   "C-01",
+   "C-05"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.25,
+  "fraud_risk": "low",
+  "signals": [
+   "S01"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-rear-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 3.95,
+  "stage_ms": {
+   "validate": 0.03,
+   "form_agent": 0.47,
+   "policy_agent": 0.02,
+   "document_agent": 0.88,
+   "image_agent": 2.0,
+   "eligibility_agent": 0.07,
+   "fraud_aggregator": 0.09,
+   "consistency_auditor": 0.01,
+   "clause_agent": 0.31,
+   "arbiter": 0.07,
+   "letter": 0.01
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2026-03-06 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (860 EUR) is consistent with the declared amount (560 EUR). The policy deductible of 500 EUR is subtracted from the eligible repair amount: 860 - 500 = 360 EUR [C-05].",
+  "review_reasons": [
+   "ambiguity: S01: declared 560 EUR vs estimate 860 EUR (35% gap)"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0059",
+  "scenario": "fraud_zone_mismatch",
+  "difficulty": "hard",
+  "is_fraud": true,
+  "label_decision": "undetermined",
+  "label_route": "fraud_review",
+  "label_amount": null,
+  "required_clauses": [
+   "C-04"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.44,
+  "fraud_risk": "medium",
+  "signals": [
+   "S07",
+   "S13"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-front-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 3.45,
+  "stage_ms": {
+   "validate": 0.02,
+   "form_agent": 0.48,
+   "policy_agent": 0.03,
+   "image_agent": 0.79,
+   "document_agent": 1.78,
+   "eligibility_agent": 0.06,
+   "fraud_aggregator": 0.09,
+   "consistency_auditor": 0.01,
+   "clause_agent": 0.29,
+   "arbiter": 0.09,
+   "letter": 0.01
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2026-04-20 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (10530 EUR) is consistent with the declared amount (10530 EUR). The policy deductible of 200 EUR is subtracted from the eligible repair amount: 10530 - 200 = 10330 EUR [C-05].",
+  "review_reasons": [
+   "risk_indicators: score 0.44 (medium) from S07, S13",
+   "ambiguity: S07: photos show damage on front while the claim describes left; S13: estimate covers front but the claim describes left",
+   "authority_limit: estimate 10530 EUR exceeds the automatic limit of 10000 EUR"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0061",
+  "scenario": "fraud_amount",
+  "difficulty": "hard",
+  "is_fraud": true,
+  "label_decision": "undetermined",
+  "label_route": "fraud_review",
+  "label_amount": null,
+  "required_clauses": [
+   "C-04"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.25,
+  "fraud_risk": "low",
+  "signals": [
+   "S01"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-right-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 4.27,
+  "stage_ms": {
+   "validate": 0.02,
+   "form_agent": 0.43,
+   "policy_agent": 0.02,
+   "document_agent": 0.82,
+   "image_agent": 2.31,
+   "eligibility_agent": 0.06,
+   "fraud_aggregator": 0.15,
+   "consistency_auditor": 0.04,
+   "clause_agent": 0.28,
+   "arbiter": 0.09,
+   "letter": 0.01
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2026-05-14 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (320 EUR) is consistent with the declared amount (470 EUR). The policy deductible of 750 EUR is subtracted from the eligible repair amount: 320 - 750 = 0 EUR [C-05].",
+  "review_reasons": [
+   "ambiguity: S01: declared 470 EUR vs estimate 320 EUR (47% gap)"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0071",
+  "scenario": "fraud_composite",
+  "difficulty": "easy",
+  "is_fraud": true,
+  "label_decision": "undetermined",
+  "label_route": "fraud_review",
+  "label_amount": null,
+  "required_clauses": [
+   "C-04"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.46,
+  "fraud_risk": "medium",
+  "signals": [
+   "S01",
+   "S08",
+   "S09"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-left-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.89,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 229.82,
+  "stage_ms": {
+   "validate": 0.02,
+   "form_agent": 0.34,
+   "policy_agent": 0.02,
+   "image_agent": 3.58,
+   "document_agent": 227.98,
+   "eligibility_agent": 0.11,
+   "fraud_aggregator": 0.14,
+   "consistency_auditor": 0.02,
+   "clause_agent": 0.35,
+   "arbiter": 0.11,
+   "letter": 0.02
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2026-03-24 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (3370 EUR) is consistent with the declared amount (4530 EUR). The policy deductible of 500 EUR is subtracted from the eligible repair amount: 3370 - 500 = 2870 EUR [C-05].",
+  "review_reasons": [
+   "risk_indicators: score 0.46 (medium) from S01, S08, S09",
+   "ambiguity: S01: declared 4530 EUR vs estimate 3370 EUR (34% gap)"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0098",
+  "scenario": "fraud_zone_mismatch",
+  "difficulty": "hard",
+  "is_fraud": true,
+  "label_decision": "undetermined",
+  "label_route": "fraud_review",
+  "label_amount": null,
+  "required_clauses": [
+   "C-04"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.3,
+  "fraud_risk": "medium",
+  "signals": [
+   "S07"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-rear-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 6.85,
+  "stage_ms": {
+   "validate": 0.03,
+   "form_agent": 0.8,
+   "policy_agent": 0.03,
+   "document_agent": 3.75,
+   "image_agent": 4.32,
+   "eligibility_agent": 0.07,
+   "fraud_aggregator": 0.08,
+   "consistency_auditor": 0.01,
+   "clause_agent": 0.24,
+   "arbiter": 0.08,
+   "letter": 0.01
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2026-12-16 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (2860 EUR) is consistent with the declared amount (2860 EUR). The policy deductible of 750 EUR is subtracted from the eligible repair amount: 2860 - 750 = 2110 EUR [C-05].",
+  "review_reasons": [
+   "risk_indicators: score 0.30 (medium) from S07",
+   "ambiguity: S07: photos show damage on rear while the claim describes front"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0103",
+  "scenario": "clean_collision",
+  "difficulty": "hard",
+  "is_fraud": false,
+  "label_decision": "covered",
+  "label_route": "automatic",
+  "label_amount": 2800.0,
+  "required_clauses": [
+   "C-01",
+   "C-05"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.25,
+  "fraud_risk": "low",
+  "signals": [
+   "S01"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-rear-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 6.26,
+  "stage_ms": {
+   "validate": 0.02,
+   "form_agent": 0.49,
+   "policy_agent": 0.03,
+   "document_agent": 3.83,
+   "image_agent": 4.14,
+   "eligibility_agent": 0.06,
+   "fraud_aggregator": 0.09,
+   "consistency_auditor": 0.01,
+   "clause_agent": 0.34,
+   "arbiter": 0.09,
+   "letter": 0.01
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2026-12-13 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (3300 EUR) is consistent with the declared amount (2230 EUR). The policy deductible of 500 EUR is subtracted from the eligible repair amount: 3300 - 500 = 2800 EUR [C-05].",
+  "review_reasons": [
+   "ambiguity: S01: declared 2230 EUR vs estimate 3300 EUR (32% gap)"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0130",
+  "scenario": "fraud_amount",
+  "difficulty": "hard",
+  "is_fraud": true,
+  "label_decision": "undetermined",
+  "label_route": "fraud_review",
+  "label_amount": null,
+  "required_clauses": [
+   "C-04"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.25,
+  "fraud_risk": "low",
+  "signals": [
+   "S01"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-rear-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 2.7,
+  "stage_ms": {
+   "validate": 0.02,
+   "form_agent": 0.32,
+   "policy_agent": 0.02,
+   "document_agent": 0.81,
+   "image_agent": 1.22,
+   "eligibility_agent": 0.04,
+   "fraud_aggregator": 0.07,
+   "consistency_auditor": 0.01,
+   "clause_agent": 0.24,
+   "arbiter": 0.06,
+   "letter": 0.01
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2026-12-22 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (1900 EUR) is consistent with the declared amount (2770 EUR). The policy deductible of 500 EUR is subtracted from the eligible repair amount: 1900 - 500 = 1400 EUR [C-05].",
+  "review_reasons": [
+   "ambiguity: S01: declared 2770 EUR vs estimate 1900 EUR (46% gap)"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0133",
+  "scenario": "fraud_composite",
+  "difficulty": "hard",
+  "is_fraud": true,
+  "label_decision": "undetermined",
+  "label_route": "fraud_review",
+  "label_amount": null,
+  "required_clauses": [
+   "C-04"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.37,
+  "fraud_risk": "medium",
+  "signals": [
+   "S10",
+   "S11"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-right-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 8.78,
+  "stage_ms": {
+   "validate": 0.03,
+   "form_agent": 0.55,
+   "policy_agent": 0.02,
+   "document_agent": 5.4,
+   "image_agent": 6.18,
+   "eligibility_agent": 0.09,
+   "fraud_aggregator": 0.12,
+   "consistency_auditor": 0.02,
+   "clause_agent": 0.39,
+   "arbiter": 0.11,
+   "letter": 0.02
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2026-09-20 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (5860 EUR) is consistent with the declared amount (5860 EUR). The policy deductible of 750 EUR is subtracted from the eligible repair amount: 5860 - 750 = 5110 EUR [C-05].",
+  "review_reasons": [
+   "risk_indicators: score 0.37 (medium) from S10, S11"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0139",
+  "scenario": "fraud_zone_mismatch",
+  "difficulty": "hard",
+  "is_fraud": true,
+  "label_decision": "undetermined",
+  "label_route": "fraud_review",
+  "label_amount": null,
+  "required_clauses": [
+   "C-04"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.3,
+  "fraud_risk": "medium",
+  "signals": [
+   "S07"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-left-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 5.85,
+  "stage_ms": {
+   "validate": 0.02,
+   "form_agent": 0.29,
+   "policy_agent": 0.02,
+   "document_agent": 3.17,
+   "image_agent": 3.79,
+   "eligibility_agent": 0.08,
+   "fraud_aggregator": 0.12,
+   "consistency_auditor": 0.02,
+   "clause_agent": 0.41,
+   "arbiter": 0.11,
+   "letter": 0.06
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2026-10-19 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (1980 EUR) is consistent with the declared amount (1980 EUR). The policy deductible of 200 EUR is subtracted from the eligible repair amount: 1980 - 200 = 1780 EUR [C-05].",
+  "review_reasons": [
+   "risk_indicators: score 0.30 (medium) from S07",
+   "ambiguity: S07: photos show damage on left while the claim describes front"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0147",
+  "scenario": "fraud_composite",
+  "difficulty": "hard",
+  "is_fraud": true,
+  "label_decision": "undetermined",
+  "label_route": "fraud_review",
+  "label_amount": null,
+  "required_clauses": [
+   "C-04"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.33,
+  "fraud_risk": "medium",
+  "signals": [
+   "S09",
+   "S10"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-rear-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 4.74,
+  "stage_ms": {
+   "validate": 0.02,
+   "form_agent": 0.33,
+   "policy_agent": 0.03,
+   "document_agent": 1.92,
+   "image_agent": 0.44,
+   "eligibility_agent": 0.08,
+   "fraud_aggregator": 0.1,
+   "consistency_auditor": 0.01,
+   "clause_agent": 0.4,
+   "arbiter": 0.17,
+   "letter": 0.04
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2026-09-19 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (3100 EUR) is consistent with the declared amount (3100 EUR). The policy deductible of 300 EUR is subtracted from the eligible repair amount: 3100 - 300 = 2800 EUR [C-05].",
+  "review_reasons": [
+   "risk_indicators: score 0.33 (medium) from S09, S10"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0169",
+  "scenario": "fraud_amount",
+  "difficulty": "hard",
+  "is_fraud": true,
+  "label_decision": "undetermined",
+  "label_route": "fraud_review",
+  "label_amount": null,
+  "required_clauses": [
+   "C-04"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.25,
+  "fraud_risk": "low",
+  "signals": [
+   "S01"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-rear-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 3.42,
+  "stage_ms": {
+   "validate": 0.01,
+   "form_agent": 0.36,
+   "policy_agent": 0.01,
+   "document_agent": 1.02,
+   "image_agent": 1.79,
+   "eligibility_agent": 0.06,
+   "fraud_aggregator": 0.07,
+   "consistency_auditor": 0.01,
+   "clause_agent": 0.27,
+   "arbiter": 0.08,
+   "letter": 0.01
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2027-04-07 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (3310 EUR) is consistent with the declared amount (4820 EUR). The policy deductible of 300 EUR is subtracted from the eligible repair amount: 3310 - 300 = 3010 EUR [C-05].",
+  "review_reasons": [
+   "ambiguity: S01: declared 4820 EUR vs estimate 3310 EUR (46% gap)"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0172",
+  "scenario": "fraud_composite",
+  "difficulty": "easy",
+  "is_fraud": true,
+  "label_decision": "undetermined",
+  "label_route": "fraud_review",
+  "label_amount": null,
+  "required_clauses": [
+   "C-04"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.46,
+  "fraud_risk": "medium",
+  "signals": [
+   "S01",
+   "S08",
+   "S09"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-right-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 5.89,
+  "stage_ms": {
+   "validate": 0.02,
+   "form_agent": 0.32,
+   "policy_agent": 0.02,
+   "document_agent": 3.05,
+   "image_agent": 3.7,
+   "eligibility_agent": 0.07,
+   "fraud_aggregator": 0.1,
+   "consistency_auditor": 0.01,
+   "clause_agent": 0.29,
+   "arbiter": 0.11,
+   "letter": 0.01
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2026-01-29 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (2630 EUR) is consistent with the declared amount (3960 EUR). The policy deductible of 200 EUR is subtracted from the eligible repair amount: 2630 - 200 = 2430 EUR [C-05].",
+  "review_reasons": [
+   "risk_indicators: score 0.46 (medium) from S01, S08, S09",
+   "ambiguity: S01: declared 3960 EUR vs estimate 2630 EUR (51% gap)"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0175",
+  "scenario": "fraud_zone_mismatch",
+  "difficulty": "hard",
+  "is_fraud": true,
+  "label_decision": "undetermined",
+  "label_route": "fraud_review",
+  "label_amount": null,
+  "required_clauses": [
+   "C-04"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.3,
+  "fraud_risk": "medium",
+  "signals": [
+   "S07"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-front-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 5.04,
+  "stage_ms": {
+   "validate": 0.03,
+   "form_agent": 0.63,
+   "policy_agent": 0.03,
+   "document_agent": 2.8,
+   "image_agent": 3.05,
+   "eligibility_agent": 0.05,
+   "fraud_aggregator": 0.09,
+   "consistency_auditor": 0.01,
+   "clause_agent": 0.22,
+   "arbiter": 0.08,
+   "letter": 0.01
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2027-01-28 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (1230 EUR) is consistent with the declared amount (1230 EUR). The policy deductible of 0 EUR is subtracted from the eligible repair amount: 1230 - 0 = 1230 EUR [C-05].",
+  "review_reasons": [
+   "risk_indicators: score 0.30 (medium) from S07",
+   "ambiguity: S07: photos show damage on front while the claim describes right"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0184",
+  "scenario": "fraud_amount",
+  "difficulty": "hard",
+  "is_fraud": true,
+  "label_decision": "undetermined",
+  "label_route": "fraud_review",
+  "label_amount": null,
+  "required_clauses": [
+   "C-04"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.37,
+  "fraud_risk": "medium",
+  "signals": [
+   "S01",
+   "S11"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-front-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 7.07,
+  "stage_ms": {
+   "validate": 0.02,
+   "form_agent": 0.6,
+   "policy_agent": 0.02,
+   "document_agent": 3.29,
+   "image_agent": 4.58,
+   "eligibility_agent": 0.06,
+   "fraud_aggregator": 0.11,
+   "consistency_auditor": 0.04,
+   "clause_agent": 0.37,
+   "arbiter": 0.16,
+   "letter": 0.02
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2026-10-07 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (8140 EUR) is consistent with the declared amount (12250 EUR). The policy deductible of 750 EUR is subtracted from the eligible repair amount: 8140 - 750 = 7390 EUR [C-05].",
+  "review_reasons": [
+   "risk_indicators: score 0.37 (medium) from S01, S11",
+   "ambiguity: S01: declared 12250 EUR vs estimate 8140 EUR (50% gap)"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0199",
+  "scenario": "fraud_amount",
+  "difficulty": "hard",
+  "is_fraud": true,
+  "label_decision": "undetermined",
+  "label_route": "fraud_review",
+  "label_amount": null,
+  "required_clauses": [
+   "C-04"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.25,
+  "fraud_risk": "low",
+  "signals": [
+   "S01"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-left-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.89,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 279.64,
+  "stage_ms": {
+   "validate": 0.02,
+   "form_agent": 0.29,
+   "policy_agent": 0.02,
+   "image_agent": 1.06,
+   "document_agent": 277.82,
+   "eligibility_agent": 0.11,
+   "fraud_aggregator": 0.12,
+   "consistency_auditor": 0.02,
+   "clause_agent": 0.43,
+   "arbiter": 0.16,
+   "letter": 0.02
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2026-06-10 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (6100 EUR) is consistent with the declared amount (8640 EUR). The policy deductible of 200 EUR is subtracted from the eligible repair amount: 6100 - 200 = 5900 EUR [C-05].",
+  "review_reasons": [
+   "ambiguity: S01: declared 8640 EUR vs estimate 6100 EUR (42% gap)"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0200",
+  "scenario": "fraud_amount",
+  "difficulty": "hard",
+  "is_fraud": true,
+  "label_decision": "undetermined",
+  "label_route": "fraud_review",
+  "label_amount": null,
+  "required_clauses": [
+   "C-04"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.37,
+  "fraud_risk": "medium",
+  "signals": [
+   "S01",
+   "S11"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-right-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 6.23,
+  "stage_ms": {
+   "validate": 0.03,
+   "form_agent": 0.62,
+   "policy_agent": 0.03,
+   "image_agent": 1.03,
+   "document_agent": 3.57,
+   "eligibility_agent": 0.05,
+   "fraud_aggregator": 0.1,
+   "consistency_auditor": 0.02,
+   "clause_agent": 0.36,
+   "arbiter": 0.08,
+   "letter": 0.02
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2026-10-07 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (720 EUR) is consistent with the declared amount (1060 EUR). The policy deductible of 0 EUR is subtracted from the eligible repair amount: 720 - 0 = 720 EUR [C-05].",
+  "review_reasons": [
+   "risk_indicators: score 0.37 (medium) from S01, S11",
+   "ambiguity: S01: declared 1060 EUR vs estimate 720 EUR (47% gap)"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0202",
+  "scenario": "fraud_composite",
+  "difficulty": "hard",
+  "is_fraud": true,
+  "label_decision": "undetermined",
+  "label_route": "fraud_review",
+  "label_amount": null,
+  "required_clauses": [
+   "C-04"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.33,
+  "fraud_risk": "medium",
+  "signals": [
+   "S09",
+   "S10"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-front-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 3.17,
+  "stage_ms": {
+   "validate": 0.02,
+   "form_agent": 0.57,
+   "policy_agent": 0.03,
+   "image_agent": 0.56,
+   "document_agent": 1.51,
+   "eligibility_agent": 0.06,
+   "fraud_aggregator": 0.08,
+   "consistency_auditor": 0.01,
+   "clause_agent": 0.23,
+   "arbiter": 0.07,
+   "letter": 0.01
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2026-09-11 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (2250 EUR) is consistent with the declared amount (2250 EUR). The policy deductible of 200 EUR is subtracted from the eligible repair amount: 2250 - 200 = 2050 EUR [C-05].",
+  "review_reasons": [
+   "risk_indicators: score 0.33 (medium) from S09, S10"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0235",
+  "scenario": "clean_collision",
+  "difficulty": "hard",
+  "is_fraud": false,
+  "label_decision": "covered",
+  "label_route": "automatic",
+  "label_amount": 50.0,
+  "required_clauses": [
+   "C-01",
+   "C-05"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.25,
+  "fraud_risk": "low",
+  "signals": [
+   "S01"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-front-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 4.18,
+  "stage_ms": {
+   "validate": 0.02,
+   "form_agent": 0.38,
+   "policy_agent": 0.06,
+   "document_agent": 0.93,
+   "image_agent": 2.29,
+   "eligibility_agent": 0.06,
+   "fraud_aggregator": 0.07,
+   "consistency_auditor": 0.01,
+   "clause_agent": 0.25,
+   "arbiter": 0.08,
+   "letter": 0.01
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2027-01-13 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (350 EUR) is consistent with the declared amount (460 EUR). The policy deductible of 300 EUR is subtracted from the eligible repair amount: 350 - 300 = 50 EUR [C-05].",
+  "review_reasons": [
+   "ambiguity: S01: declared 460 EUR vs estimate 350 EUR (31% gap)"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0239",
+  "scenario": "fraud_zone_mismatch",
+  "difficulty": "hard",
+  "is_fraud": true,
+  "label_decision": "undetermined",
+  "label_route": "fraud_review",
+  "label_amount": null,
+  "required_clauses": [
+   "C-04"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.44,
+  "fraud_risk": "medium",
+  "signals": [
+   "S07",
+   "S13"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-rear-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 3.02,
+  "stage_ms": {
+   "validate": 0.02,
+   "form_agent": 0.37,
+   "policy_agent": 0.02,
+   "document_agent": 0.82,
+   "image_agent": 1.28,
+   "eligibility_agent": 0.06,
+   "fraud_aggregator": 0.08,
+   "consistency_auditor": 0.01,
+   "clause_agent": 0.25,
+   "arbiter": 0.08,
+   "letter": 0.01
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2026-09-25 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (540 EUR) is consistent with the declared amount (540 EUR). The policy deductible of 0 EUR is subtracted from the eligible repair amount: 540 - 0 = 540 EUR [C-05].",
+  "review_reasons": [
+   "risk_indicators: score 0.44 (medium) from S07, S13",
+   "ambiguity: S07: photos show damage on rear while the claim describes right; S13: estimate covers rear but the claim describes right"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0240",
+  "scenario": "fraud_amount",
+  "difficulty": "hard",
+  "is_fraud": true,
+  "label_decision": "undetermined",
+  "label_route": "fraud_review",
+  "label_amount": null,
+  "required_clauses": [
+   "C-04"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.25,
+  "fraud_risk": "low",
+  "signals": [
+   "S01"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-right-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 3.93,
+  "stage_ms": {
+   "validate": 0.02,
+   "form_agent": 0.33,
+   "policy_agent": 0.02,
+   "document_agent": 0.89,
+   "image_agent": 2.19,
+   "eligibility_agent": 0.06,
+   "fraud_aggregator": 0.06,
+   "consistency_auditor": 0.01,
+   "clause_agent": 0.21,
+   "arbiter": 0.06,
+   "letter": 0.04
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2027-02-09 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (6580 EUR) is consistent with the declared amount (10150 EUR). The policy deductible of 500 EUR is subtracted from the eligible repair amount: 6580 - 500 = 6080 EUR [C-05].",
+  "review_reasons": [
+   "ambiguity: S01: declared 10150 EUR vs estimate 6580 EUR (54% gap)"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0242",
+  "scenario": "fraud_composite",
+  "difficulty": "easy",
+  "is_fraud": true,
+  "label_decision": "undetermined",
+  "label_route": "fraud_review",
+  "label_amount": null,
+  "required_clauses": [
+   "C-04"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.59,
+  "fraud_risk": "medium",
+  "signals": [
+   "S01",
+   "S08",
+   "S09",
+   "S10"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-left-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 4.95,
+  "stage_ms": {
+   "validate": 0.03,
+   "form_agent": 0.55,
+   "policy_agent": 0.02,
+   "document_agent": 2.35,
+   "image_agent": 2.97,
+   "eligibility_agent": 0.04,
+   "fraud_aggregator": 0.08,
+   "consistency_auditor": 0.01,
+   "clause_agent": 0.25,
+   "arbiter": 0.07,
+   "letter": 0.01
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2026-01-13 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (250 EUR) is consistent with the declared amount (340 EUR). The policy deductible of 200 EUR is subtracted from the eligible repair amount: 250 - 200 = 50 EUR [C-05].",
+  "review_reasons": [
+   "risk_indicators: score 0.59 (medium) from S01, S08, S09, S10",
+   "ambiguity: S01: declared 340 EUR vs estimate 250 EUR (36% gap)"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0267",
+  "scenario": "fraud_amount",
+  "difficulty": "hard",
+  "is_fraud": true,
+  "label_decision": "undetermined",
+  "label_route": "fraud_review",
+  "label_amount": null,
+  "required_clauses": [
+   "C-04"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.37,
+  "fraud_risk": "medium",
+  "signals": [
+   "S01",
+   "S11"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-left-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.89,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 326.21,
+  "stage_ms": {
+   "validate": 0.02,
+   "form_agent": 0.62,
+   "policy_agent": 0.02,
+   "image_agent": 1.6,
+   "document_agent": 323.94,
+   "eligibility_agent": 0.11,
+   "fraud_aggregator": 0.17,
+   "consistency_auditor": 0.02,
+   "clause_agent": 0.42,
+   "arbiter": 0.13,
+   "letter": 0.02
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2026-07-20 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (11900 EUR) is consistent with the declared amount (17180 EUR). The policy deductible of 750 EUR is subtracted from the eligible repair amount: 11900 - 750 = 11150 EUR [C-05].",
+  "review_reasons": [
+   "risk_indicators: score 0.37 (medium) from S01, S11",
+   "ambiguity: S01: declared 17180 EUR vs estimate 11900 EUR (44% gap)",
+   "authority_limit: estimate 11900 EUR exceeds the automatic limit of 10000 EUR"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0268",
+  "scenario": "fraud_zone_mismatch",
+  "difficulty": "hard",
+  "is_fraud": true,
+  "label_decision": "undetermined",
+  "label_route": "fraud_review",
+  "label_amount": null,
+  "required_clauses": [
+   "C-04"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.3,
+  "fraud_risk": "medium",
+  "signals": [
+   "S07"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-front-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 3.66,
+  "stage_ms": {
+   "validate": 0.06,
+   "form_agent": 0.5,
+   "policy_agent": 0.03,
+   "document_agent": 0.76,
+   "image_agent": 0.85,
+   "eligibility_agent": 0.12,
+   "fraud_aggregator": 0.1,
+   "consistency_auditor": 0.01,
+   "clause_agent": 0.31,
+   "arbiter": 0.1,
+   "letter": 0.01
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2026-08-23 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (3730 EUR) is consistent with the declared amount (3730 EUR). The policy deductible of 300 EUR is subtracted from the eligible repair amount: 3730 - 300 = 3430 EUR [C-05].",
+  "review_reasons": [
+   "risk_indicators: score 0.30 (medium) from S07",
+   "ambiguity: S07: photos show damage on front while the claim describes rear"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0281",
+  "scenario": "fraud_zone_mismatch",
+  "difficulty": "hard",
+  "is_fraud": true,
+  "label_decision": "undetermined",
+  "label_route": "fraud_review",
+  "label_amount": null,
+  "required_clauses": [
+   "C-04"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.47,
+  "fraud_risk": "medium",
+  "signals": [
+   "S01",
+   "S07"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-left-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 4.46,
+  "stage_ms": {
+   "validate": 0.02,
+   "form_agent": 0.34,
+   "policy_agent": 0.02,
+   "document_agent": 2.13,
+   "image_agent": 0.51,
+   "eligibility_agent": 0.04,
+   "fraud_aggregator": 0.08,
+   "consistency_auditor": 0.01,
+   "clause_agent": 0.24,
+   "arbiter": 0.08,
+   "letter": 0.01
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2026-02-11 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (690 EUR) is consistent with the declared amount (1040 EUR). The policy deductible of 0 EUR is subtracted from the eligible repair amount: 690 - 0 = 690 EUR [C-05].",
+  "review_reasons": [
+   "risk_indicators: score 0.47 (medium) from S01, S07",
+   "ambiguity: S01: declared 1040 EUR vs estimate 690 EUR (51% gap); S07: photos show damage on left while the claim describes front"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0291",
+  "scenario": "fraud_amount",
+  "difficulty": "hard",
+  "is_fraud": true,
+  "label_decision": "undetermined",
+  "label_route": "fraud_review",
+  "label_amount": null,
+  "required_clauses": [
+   "C-04"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.37,
+  "fraud_risk": "medium",
+  "signals": [
+   "S01",
+   "S11"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-rear-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 3.06,
+  "stage_ms": {
+   "validate": 0.02,
+   "form_agent": 0.32,
+   "policy_agent": 0.06,
+   "image_agent": 0.96,
+   "document_agent": 1.52,
+   "eligibility_agent": 0.04,
+   "fraud_aggregator": 0.08,
+   "consistency_auditor": 0.01,
+   "clause_agent": 0.24,
+   "arbiter": 0.08,
+   "letter": 0.01
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2026-09-11 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (340 EUR) is consistent with the declared amount (490 EUR). The policy deductible of 0 EUR is subtracted from the eligible repair amount: 340 - 0 = 340 EUR [C-05].",
+  "review_reasons": [
+   "risk_indicators: score 0.37 (medium) from S01, S11",
+   "ambiguity: S01: declared 490 EUR vs estimate 340 EUR (44% gap)"
+  ],
+  "status": "ok"
+ },
+ {
+  "claim_id": "CLM-GEN-T0294",
+  "scenario": "fraud_zone_mismatch",
+  "difficulty": "hard",
+  "is_fraud": true,
+  "label_decision": "undetermined",
+  "label_route": "fraud_review",
+  "label_amount": null,
+  "required_clauses": [
+   "C-04"
+  ],
+  "pred_decision": "undetermined",
+  "pred_route": "human_review",
+  "pred_amount": null,
+  "fraud_score": 0.58,
+  "fraud_risk": "medium",
+  "signals": [
+   "S01",
+   "S07",
+   "S13"
+  ],
+  "clause_citations": [
+   "C-01",
+   "C-05"
+  ],
+  "citations": [
+   "ev-eligibility",
+   "ev-form-incident-date",
+   "ev-image-left-damage",
+   "ev-pdf-estimate-amount",
+   "ev-form-declared-amount",
+   "ev-policy-deductible",
+   "C-01",
+   "C-05"
+  ],
+  "confidence": 0.9,
+  "cites_all_exist": true,
+  "has_citation": true,
+  "total_ms": 5.08,
+  "stage_ms": {
+   "validate": 0.02,
+   "form_agent": 0.38,
+   "policy_agent": 0.03,
+   "document_agent": 2.6,
+   "image_agent": 2.98,
+   "eligibility_agent": 0.04,
+   "fraud_aggregator": 0.09,
+   "consistency_auditor": 0.01,
+   "clause_agent": 0.24,
+   "arbiter": 0.08,
+   "letter": 0.01
+  },
+  "error_states": [
+   "needs_human_review"
+  ],
+  "explanation": "Collision on 2026-11-20 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (2100 EUR) is consistent with the declared amount (3180 EUR). The policy deductible of 300 EUR is subtracted from the eligible repair amount: 2100 - 300 = 1800 EUR [C-05].",
+  "review_reasons": [
+   "risk_indicators: score 0.58 (medium) from S01, S07, S13",
+   "ambiguity: S01: declared 3180 EUR vs estimate 2100 EUR (51% gap); S07: photos show damage on left while the claim describes rear; S13: estimate covers left but the claim describes rear"
+  ],
+  "status": "ok"
+ }
+]

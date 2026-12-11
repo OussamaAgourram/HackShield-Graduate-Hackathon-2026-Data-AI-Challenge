@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VeriClaim - explainable claim triage</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2733; --mut:#5d6b7a; --line:#dfe4ea; --ok:#1c7c54; --warn:#b26a00; --bad:#b3261e; --acc:#244a7c; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--acc); color:#fff; padding:14px 24px; }
+  header h1 { margin:0; font-size:18px; } header p { margin:2px 0 0; opacity:.85; font-size:12.5px; }
+  main { max-width:1180px; margin:0 auto; padding:18px 24px 60px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:14px; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; }
+  label { font-size:12px; color:var(--mut); display:block; margin-bottom:3px; }
+  select, input[type=file], button { font:inherit; padding:7px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  button { background:var(--acc); color:#fff; border-color:var(--acc); cursor:pointer; } button.sec { background:#fff; color:var(--acc); }
+  button:disabled { opacity:.5; cursor:wait; }
+  h2 { font-size:14px; margin:0 0 8px; text-transform:uppercase; letter-spacing:.04em; color:var(--mut); }
+  .chip { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:600; margin-right:6px; }
+  .automatic { background:#d9f0e4; color:var(--ok); } .human_review { background:#fdebc8; color:var(--warn); } .fraud_review { background:#f8d9d6; color:var(--bad); }
+  .covered { background:#d9f0e4; color:var(--ok); } .not_covered { background:#e5e8ec; color:#333; } .undetermined { background:#fdebc8; color:var(--warn); }
+  .cite { display:inline-block; background:#e8eef7; color:var(--acc); border-radius:4px; padding:0 6px; margin:1px 3px 1px 0; font:12px ui-monospace, monospace; cursor:pointer; }
+  .clause { background:#efe6f7; color:#5b2a86; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; } th, td { text-align:left; padding:5px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--mut); font-weight:600; } tr.cited td:first-child { box-shadow: inset 3px 0 0 var(--acc); } tr.flash { background:#fff6cc; }
+  .bar { position:relative; height:14px; background:linear-gradient(90deg,#d9f0e4 0 30%,#fdebc8 30% 60%,#f8d9d6 60% 100%); border-radius:7px; margin:8px 0 4px; }
+  .bar i { position:absolute; top:-3px; width:4px; height:20px; background:#111; border-radius:2px; }
+  .mut { color:var(--mut); } .mono { font-family:ui-monospace, monospace; font-size:12px; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap:14px; } @media (max-width:900px){ .grid{ grid-template-columns:1fr; } }
+  pre { white-space:pre-wrap; background:#f3f5f8; padding:10px; border-radius:6px; font-size:12.5px; margin:0; }
+  .tr { display:flex; align-items:center; gap:8px; margin:2px 0; font-size:12px; } .tr b { width:150px; font-weight:500; } .tr span { background:var(--acc); height:9px; border-radius:3px; display:inline-block; }
+  .err { color:var(--bad); } .note { background:#fff8e6; border:1px solid #f0dca0; padding:6px 10px; border-radius:6px; font-size:12.5px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>VeriClaim - explainable auto-insurance claim triage</h1>
+  <p>Prototype on synthetic data. Every decision cites evidence ids and contract clauses; a fraud score is a triage index, never proof of fraud.</p>
+</header>
+<main>
+  <div class="card">
+    <div class="row">
+      <div><label for="claim">Claim</label><select id="claim"></select></div>
+      <div><label for="pert">Degrade the file (robustness demo)</label><select id="pert"><option value="">none</option></select></div>
+      <button id="go">Process claim</button>
+      <details style="margin-left:auto"><summary class="mut">Upload your own claim</summary>
+        <div class="row" style="margin-top:8px"><div><label>claim.json</label><input type="file" id="upc"></div>
+        <div><label>attachments (images, estimate)</label><input type="file" id="upf" multiple></div><button class="sec" id="upgo">Upload &amp; process</button></div></details>
+    </div>
+    <div id="status" class="mut" style="margin-top:8px"></div>
+  </div>
+  <div id="out"></div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let clauses = {}, last = null;
+
+async function init() {
+  const [cl, pe, cs] = await Promise.all([fetch("/api/claims").then(r=>r.json()), fetch("/api/perturbations").then(r=>r.json()), fetch("/api/clauses").then(r=>r.json())]);
+  cs.forEach(c => clauses[c.clause_id] = c);
+  const groups = {};
+  cl.forEach(c => (groups[c.source.split(" ")[0]] ||= []).push(c));
+  $("#claim").innerHTML = Object.entries(groups).map(([g, items]) => `<optgroup label="${esc(g)}">` +
+    items.map(c => `<option value="${esc(c.claim_id)}">${esc(c.claim_id)} - ${esc((c.description||"").slice(0,48))}</option>`).join("") + "</optgroup>").join("");
+  pe.forEach(p => $("#pert").insertAdjacentHTML("beforeend", `<option value="${esc(p.name)}">${esc(p.name)} - ${esc(p.description)}</option>`));
+}
+
+async function run(url, opts) {
+  $("#go").disabled = $("#upgo").disabled = true; $("#status").textContent = "processing...";
+  try {
+    const r = await fetch(url, opts); const j = await r.json();
+    if (!r.ok) throw new Error(j.detail || r.statusText);
+    last = j; render(j); $("#status").textContent = "";
+  } catch (e) { $("#status").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  $("#go").disabled = $("#upgo").disabled = false;
+}
+$("#go").onclick = () => run("/api/process", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({claim_id: $("#claim").value, perturbation: $("#pert").value || null})});
+$("#upgo").onclick = () => { const fd = new FormData(); const c = $("#upc").files[0]; if (!c) { $("#status").textContent = "choose a claim.json"; return; }
+  fd.append("claim", c); [...$("#upf").files].forEach(f => fd.append("files", f)); run("/api/upload", {method:"POST", body: fd}); };
+
+function citeChip(c) {
+  const isClause = /^[A-Z]+-\d+$/.test(c);
+  const tip = isClause && clauses[c] ? `${clauses[c].title}: ${clauses[c].text}` : "";
+  return `<span class="cite ${isClause ? "clause" : ""}" title="${esc(tip)}" data-ev="${esc(isClause ? "ev-clause-" + c.toLowerCase() : c)}">${esc(c)}</span>`;
+}
+
+function render(j) {
+  const r = j.record, s = j.store;
+  const cited = new Set(r.rationale.flatMap(x => x.cites).map(c => /^[A-Z]+-\d+$/.test(c) ? "ev-clause-" + c.toLowerCase() : c));
+  const pos = Math.min(100, Math.max(0, r.fraud_score * 100));
+  const errs = r.errors.filter(e => e.state !== "needs_human_review");
+  $("#out").innerHTML = `
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><div>
+      <span class="chip ${r.decision}">${esc(r.decision)}</span><span class="chip ${r.route}">route: ${esc(r.route)}</span>
+      <span class="chip" style="background:#e5e8ec">status: ${esc(r.status)}</span><b class="mono">${esc(r.claim_id)}</b></div>
+      <div class="mut">confidence <b>${r.confidence.toFixed(2)}</b> &middot; ${r.total_ms.toFixed(0)} ms ${r.eligible_amount_eur != null ? ` &middot; eligible <b>${r.eligible_amount_eur.toLocaleString()} EUR</b>` : ""}</div></div>
+    <p style="margin:10px 0 4px">${esc(r.explanation)}</p>
+    ${r.review_reasons.length ? `<div class="note"><b>Why a human:</b> ${esc(r.review_reasons.join(" | "))}</div>` : ""}
+    <div style="margin-top:8px"><span class="mut">Citations:</span> ${r.citations.map(citeChip).join("")}</div>
+  </div>
+  <div class="grid">
+    <div class="card"><h2>Fraud risk (triage index)</h2>
+      <div><b style="font-size:20px">${r.fraud_score.toFixed(2)}</b> <span class="chip" style="background:#e5e8ec">${esc(r.fraud_risk)}</span>
+      <span class="mut">evidence sufficiency ${s.fraud.evidence_sufficiency}</span></div>
+      <div class="bar"><i style="left:calc(${pos}% - 2px)"></i></div><div class="mut" style="font-size:11px">0 &mdash; 0.30 medium &mdash; 0.60 high &mdash; 1</div>
+      ${s.fraud.hits.length ? "<table><tr><th>signal</th><th>w</th><th>why</th></tr>" + s.fraud.hits.map(h => `<tr><td class="mono">${esc(h.signal_id)} ${esc(h.name)}${h.material ? " (material)" : ""}</td><td>${h.weight}</td><td>${esc(h.detail)}<br>${h.evidence_ids.map(citeChip).join("")}</td></tr>`).join("") + "</table>" : '<p class="mut">No signal fired.</p>'}
+      <details><summary class="mut">${s.fraud.skipped.length} signal(s) not evaluated</summary><ul>${s.fraud.skipped.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>
+      <p class="mut" style="font-size:12px">${esc(s.fraud.note)}</p></div>
+    <div class="card"><h2>Consistency &amp; errors</h2>
+      <p><span class="chip" style="background:#e5e8ec">${esc(s.consistency.status)}</span></p>
+      ${s.consistency.issues.length ? "<ul>" + s.consistency.issues.map(i => `<li>${esc(i)}</li>`).join("") + "</ul>" : '<p class="mut">No contradiction found.</p>'}
+      ${errs.length ? "<h2>Pipeline states</h2><ul>" + errs.map(e => `<li class="err"><b>${esc(e.state)}</b> @ ${esc(e.stage)}: ${esc(e.detail)}</li>`).join("") + "</ul>" : ""}
+      <h2>Stage trace</h2>${r.trace.map(t => `<div class="tr"><b>${esc(t.name)}${t.status !== "ok" ? " (" + esc(t.status) + ")" : ""}</b><span style="width:${Math.max(2, Math.min(220, t.ms * 2))}px"></span>${t.ms.toFixed(1)} ms</div>`).join("")}</div>
+  </div>
+  <div class="card"><h2>Rationale (each step cites its evidence)</h2>
+    ${r.rationale.map(x => `<p style="margin:6px 0"><b>${esc(x.step)}</b> &mdash; ${esc(x.text)}<br>${x.cites.map(citeChip).join("")}</p>`).join("")}</div>
+  <div class="card"><h2>EvidenceStore (${s.evidences.length} evidences) &mdash; the only thing the arbiter reads</h2>
+    <table id="evt"><tr><th>evidence_id</th><th>source</th><th>claim</th><th>conf.</th></tr>${s.evidences.map(e => `<tr id="e-${esc(e.evidence_id)}" class="${cited.has(e.evidence_id) ? "cited" : ""}"><td class="mono">${esc(e.evidence_id)}</td><td>${esc(e.source_type)}<br><span class="mut mono">${esc(e.source_ref)}</span></td><td>${esc(e.claim)}</td><td>${e.confidence}</td></tr>`).join("")}</table>
+    <div style="margin-top:10px"><button class="sec" id="blind">Blind check: re-run the arbiter on this store only</button> <span id="blindout" class="mut"></span></div></div>
+  <div class="card"><h2>Draft letter</h2><pre>${esc(r.letter)}</pre></div>`;
+  document.querySelectorAll(".cite").forEach(el => el.onclick = () => { const row = document.getElementById("e-" + el.dataset.ev); if (row) { row.scrollIntoView({behavior:"smooth", block:"center"}); row.classList.add("flash"); setTimeout(() => row.classList.remove("flash"), 1500); } });
+  $("#blind").onclick = async () => {
+    const b = await fetch("/api/blind-check", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(last.store)}).then(x => x.json());
+    const same = b.decision === r.decision && b.route === r.route;
+    $("#blindout").innerHTML = `arbiter alone &rarr; <b>${esc(b.decision)} / ${esc(b.route)}</b> ${same ? "(identical to the pipeline result)" : '<span class="err">(DIFFERENT)</span>'}; validator issues: ${b.validator_issues.length}`;
+  };
+}
+init();
+</script>
+</body>
+</html>

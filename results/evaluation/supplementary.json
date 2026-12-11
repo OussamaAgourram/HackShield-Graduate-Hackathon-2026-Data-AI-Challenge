@@ -1,0 +1,27 @@
+{
+  "n_test_claims": 300,
+  "evidence_store_schema_errors": 0,
+  "decision_record_schema_errors": 0,
+  "arbiter_outputs_rejected_or_regenerated": 0,
+  "stage_failures": {},
+  "stage_failure_rate": 0.0,
+  "stage_status_counts": {
+    "arbiter:ok": 300,
+    "clause_agent:ok": 300,
+    "consistency_auditor:ok": 300,
+    "document_agent:ok": 300,
+    "eligibility_agent:ok": 300,
+    "form_agent:ok": 300,
+    "fraud_aggregator:ok": 300,
+    "image_agent:ok": 300,
+    "letter:ok": 300,
+    "policy_agent:ok": 300,
+    "validate:ok": 300
+  },
+  "citations_support_conclusion": {
+    "rate": 1.0,
+    "n_ok": 300,
+    "of_which_explicit_abstentions": 10,
+    "failures": {}
+  }
+}
