@@ -1,0 +1,209 @@
+{
+  "claim_id": "CLM-SYN-004",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident/date",
+      "claim": "The declared incident date is 2026-11-28.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-11-28"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident/type",
+      "claim": "The declared incident type is mechanical_failure.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "mechanical_failure",
+        "declared": "mechanical_failure",
+        "inferred": "mechanical_failure",
+        "source": "declared"
+      }
+    },
+    {
+      "evidence_id": "ev-form-description",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident/description",
+      "claim": "The claimant describes the incident as: 'Engine failure without a collision.'.",
+      "confidence": 1.0,
+      "attributes": {
+        "text": "Engine failure without a collision.",
+        "claimed_sides": [],
+        "claimed_side_known": false,
+        "major_wording": false,
+        "narrative_cues": []
+      }
+    },
+    {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "source_ref": "claim.json#/estimated_amount_eur",
+      "claim": "The claimant declares an estimated damage amount of 3100 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "amount_eur": 3100.0
+      }
+    },
+    {
+      "evidence_id": "ev-form-policy-id",
+      "source_type": "form",
+      "source_ref": "claim.json#/policy_id",
+      "claim": "The claim references policy POL-SYN-AUTO-004.",
+      "confidence": 1.0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-004"
+      }
+    },
+    {
+      "evidence_id": "ev-policy-period",
+      "source_type": "contract",
+      "source_ref": "policy-registry#POL-SYN-AUTO-004/period",
+      "claim": "Policy POL-SYN-AUTO-004 (auto-basic) is effective from 2026-01-01 to 2026-12-31.",
+      "confidence": 1.0,
+      "attributes": {
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31",
+        "product": "auto-basic"
+      }
+    },
+    {
+      "evidence_id": "ev-policy-coverage",
+      "source_type": "contract",
+      "source_ref": "policy-registry#POL-SYN-AUTO-004/coverage",
+      "claim": "Policy POL-SYN-AUTO-004 covers: third_party_liability.",
+      "confidence": 1.0,
+      "attributes": {
+        "coverage": [
+          "third_party_liability"
+        ],
+        "has_collision_damage": false
+      }
+    },
+    {
+      "evidence_id": "ev-policy-deductible",
+      "source_type": "contract",
+      "source_ref": "policy-registry#POL-SYN-AUTO-004/deductible",
+      "claim": "The policy deductible is 0 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "deductible_eur": 0.0,
+        "mismatch": []
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "../sample-claim/repair-estimate.txt#Montant total TTC: 1850 EUR",
+      "claim": "The repair estimate indicates a total amount of 1850 EUR.",
+      "confidence": 0.99,
+      "attributes": {
+        "amount_eur": 1850.0,
+        "ambiguous": false,
+        "method": "text"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "../sample-claim/repair-estimate.txt#date",
+      "claim": "The repair estimate is dated 2026-11-18.",
+      "confidence": 0.99,
+      "attributes": {
+        "estimate_date": "2026-11-18",
+        "method": "text"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-zone",
+      "source_type": "pdf",
+      "source_ref": "../sample-claim/repair-estimate.txt#zone",
+      "claim": "The repair estimate covers the zone: aile avant gauche et portiere avant gauche.",
+      "confidence": 0.95,
+      "attributes": {
+        "zone_text": "aile avant gauche et portiere avant gauche",
+        "sides": [
+          "left"
+        ],
+        "method": "text"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-ref",
+      "source_type": "pdf",
+      "source_ref": "../sample-claim/repair-estimate.txt#reference",
+      "claim": "The repair estimate reference is DEV-001.",
+      "confidence": 0.95,
+      "attributes": {
+        "reference": "DEV-001",
+        "vehicle": "modele fictif VC-01"
+      }
+    },
+    {
+      "evidence_id": "ev-eligibility",
+      "source_type": "contract",
+      "source_ref": "derived:form+policy",
+      "claim": "Eligibility: not eligible - mechanical failure without an insured collision is excluded from collision_damage coverage.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "mechanical_failure",
+        "in_policy_period": true,
+        "collision_cover_active": false,
+        "exclusion": "mechanical_failure",
+        "eligible": false,
+        "reasons": [
+          "mechanical failure without an insured collision is excluded from collision_damage coverage"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev-clause-c-02",
+      "source_type": "contract",
+      "source_ref": "contract#C-02",
+      "claim": "Clause C-02 (Mechanical failure): Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+      "confidence": 0.99,
+      "attributes": {
+        "clause_id": "C-02",
+        "title": "Mechanical failure",
+        "intents": [
+          "exclusion_mechanical"
+        ],
+        "similarity": 0.968,
+        "margin": 0.812,
+        "text": "Mechanical failure without an insured collision is excluded from `collision_damage` coverage."
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.0,
+    "signals": [],
+    "risk_level": "low",
+    "evidence_sufficiency": 1.0,
+    "missing_evidence": [],
+    "hits": [],
+    "skipped": [
+      "S01: not evaluated - claim declined on contract grounds, no payout at stake",
+      "S02: not evaluated - claim declined on contract grounds, no payout at stake",
+      "S03: not evaluated - needs the incident date and the declaration date",
+      "S04: not evaluated - claim declined on contract grounds, no payout at stake",
+      "S05: not evaluated - claim declined on contract grounds, no payout at stake",
+      "S06: not evaluated - claim declined on contract grounds, no payout at stake",
+      "S07: not evaluated - claim declined on contract grounds, no payout at stake",
+      "S09: not evaluated - needs the incident date and the declaration date",
+      "S10: not evaluated - no claim history provided",
+      "S12: not evaluated - claim declined on contract grounds, no payout at stake",
+      "S13: not evaluated - claim declined on contract grounds, no payout at stake"
+    ],
+    "note": "Fraud score is a prioritisation index for human reviewers, not proof of fraud."
+  },
+  "consistency": {
+    "status": "consistent",
+    "issues": [],
+    "material_issue_ids": []
+  },
+  "errors": []
+}

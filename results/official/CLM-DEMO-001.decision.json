@@ -1,0 +1,165 @@
+{
+  "claim_id": "CLM-DEMO-001",
+  "decision": "covered",
+  "route": "automatic",
+  "status": "ok",
+  "fraud_score": 0.0,
+  "fraud_risk": "low",
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550.0,
+  "deductible_eur": 300.0,
+  "citations": [
+    "ev-eligibility",
+    "ev-form-incident-date",
+    "ev-image-left-side-damage",
+    "ev-pdf-estimate-amount",
+    "ev-form-declared-amount",
+    "ev-policy-deductible",
+    "C-01",
+    "C-05"
+  ],
+  "clause_citations": [
+    "C-01",
+    "C-05"
+  ],
+  "confidence": 0.8,
+  "needs_human_review": false,
+  "review_reasons": [],
+  "explanation": "Collision on 2026-11-17 falls inside the policy period, collision cover is active and the photo shows damage [C-01]. The repair estimate (1850 EUR) is consistent with the declared amount (1850 EUR). The policy deductible of 300 EUR is subtracted from the eligible repair amount: 1850 - 300 = 1550 EUR [C-05].",
+  "rationale": [
+    {
+      "step": "coverage",
+      "text": "Collision on 2026-11-17 falls inside the policy period, collision cover is active and the photo shows damage [C-01].",
+      "cites": [
+        "ev-clause-c-01",
+        "ev-eligibility",
+        "ev-form-incident-date",
+        "ev-image-left-side-damage"
+      ],
+      "assertions": [
+        {
+          "evidence_id": "ev-eligibility",
+          "attribute": "eligible",
+          "op": "is_true",
+          "value": null
+        },
+        {
+          "evidence_id": "ev-image-left-side-damage",
+          "attribute": "damage_detected",
+          "op": "is_true",
+          "value": null
+        }
+      ]
+    },
+    {
+      "step": "amount",
+      "text": "The repair estimate (1850 EUR) is consistent with the declared amount (1850 EUR).",
+      "cites": [
+        "ev-pdf-estimate-amount",
+        "ev-form-declared-amount"
+      ],
+      "assertions": [
+        {
+          "evidence_id": "ev-pdf-estimate-amount",
+          "attribute": "amount_eur",
+          "op": "==",
+          "value": 1850.0
+        }
+      ]
+    },
+    {
+      "step": "deductible",
+      "text": "The policy deductible of 300 EUR is subtracted from the eligible repair amount: 1850 - 300 = 1550 EUR [C-05].",
+      "cites": [
+        "ev-policy-deductible",
+        "ev-pdf-estimate-amount",
+        "ev-clause-c-05"
+      ],
+      "assertions": [
+        {
+          "evidence_id": "ev-policy-deductible",
+          "attribute": "deductible_eur",
+          "op": "==",
+          "value": 300.0
+        },
+        {
+          "evidence_id": "ev-pdf-estimate-amount",
+          "attribute": "amount_eur",
+          "op": "==",
+          "value": 1850.0
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "letter": "VeriClaim Mutual (fictional insurer - prototype)\nRe: claim CLM-DEMO-001\nDRAFT - to be reviewed by a claims adjuster before sending\n\nDear policyholder,\n\nWe have reviewed your claim and accepted it under your collision damage cover.\nRepair estimate: 1,850.00 EUR\nDeductible: 300.00 EUR\nAmount payable: 1,550.00 EUR\n\nThis decision relies on:\n  - Clause C-01 (Collision damage)\n  - Clause C-05 (Deductible)\n\nSincerely,\nClaims Department\n",
+  "trace": [
+    {
+      "name": "validate",
+      "status": "ok",
+      "ms": 0.03,
+      "detail": ""
+    },
+    {
+      "name": "form_agent",
+      "status": "ok",
+      "ms": 0.57,
+      "detail": ""
+    },
+    {
+      "name": "policy_agent",
+      "status": "ok",
+      "ms": 0.1,
+      "detail": ""
+    },
+    {
+      "name": "document_agent",
+      "status": "ok",
+      "ms": 0.9,
+      "detail": ""
+    },
+    {
+      "name": "image_agent",
+      "status": "ok",
+      "ms": 3.13,
+      "detail": ""
+    },
+    {
+      "name": "eligibility_agent",
+      "status": "ok",
+      "ms": 0.11,
+      "detail": ""
+    },
+    {
+      "name": "fraud_aggregator",
+      "status": "ok",
+      "ms": 0.1,
+      "detail": ""
+    },
+    {
+      "name": "consistency_auditor",
+      "status": "ok",
+      "ms": 0.01,
+      "detail": ""
+    },
+    {
+      "name": "clause_agent",
+      "status": "ok",
+      "ms": 0.35,
+      "detail": ""
+    },
+    {
+      "name": "arbiter",
+      "status": "ok",
+      "ms": 0.17,
+      "detail": ""
+    },
+    {
+      "name": "letter",
+      "status": "ok",
+      "ms": 0.02,
+      "detail": ""
+    }
+  ],
+  "total_ms": 5.53
+}

@@ -1,0 +1,147 @@
+{
+  "claim_id": "CLM-SYN-003",
+  "decision": "undetermined",
+  "route": "fraud_review",
+  "status": "ok",
+  "fraud_score": 0.81,
+  "fraud_risk": "high",
+  "fraud_signals": [
+    "S01 amount_mismatch_strong (w=0.50): declared 9800 EUR vs estimate 1850 EUR (430% gap) [ev-form-declared-amount, ev-pdf-estimate-amount]",
+    "S02 estimate_predates_incident (w=0.45): repair estimate dated 2026-11-18 is 7 day(s) before the declared incident 2026-11-25 [ev-pdf-estimate-date, ev-form-incident-date]",
+    "S04 narrative_severity_mismatch (w=0.20): description speaks of major damage but the photos show at most moderate damage [ev-form-description, ev-image-left-side-damage]",
+    "S11 unwitnessed_incident_cues (w=0.12): narrative contains soft cues: overnight, alleged [ev-form-description]"
+  ],
+  "eligible_amount_eur": null,
+  "deductible_eur": null,
+  "citations": [
+    "ev-eligibility",
+    "ev-form-declared-amount",
+    "ev-pdf-estimate-amount",
+    "ev-pdf-estimate-date",
+    "ev-form-incident-date",
+    "ev-form-description",
+    "ev-image-left-side-damage",
+    "C-01",
+    "C-04"
+  ],
+  "clause_citations": [
+    "C-01",
+    "C-04"
+  ],
+  "confidence": 0.9,
+  "needs_human_review": true,
+  "review_reasons": [
+    "fraud_review: score 0.81 (high); signals S01, S02, S04, S11"
+  ],
+  "explanation": "Collision cover applies only when the reported damage is consistent with the declared event [C-01]. Material contradictions were detected: declared 9800 EUR vs estimate 1850 EUR (430% gap) | repair estimate dated 2026-11-18 is 7 day(s) before the declared incident 2026-11-25 | description speaks of major damage but the photos show at most moderate damage [C-04]. This is a reason for verification, not proof of fraud.",
+  "rationale": [
+    {
+      "step": "coverage-condition",
+      "text": "Collision cover applies only when the reported damage is consistent with the declared event [C-01].",
+      "cites": [
+        "ev-clause-c-01",
+        "ev-eligibility"
+      ],
+      "assertions": [
+        {
+          "evidence_id": "ev-eligibility",
+          "attribute": "eligible",
+          "op": "is_true",
+          "value": null
+        }
+      ]
+    },
+    {
+      "step": "contradictions",
+      "text": "Material contradictions were detected: declared 9800 EUR vs estimate 1850 EUR (430% gap) | repair estimate dated 2026-11-18 is 7 day(s) before the declared incident 2026-11-25 | description speaks of major damage but the photos show at most moderate damage [C-04]. This is a reason for verification, not proof of fraud.",
+      "cites": [
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "ev-form-incident-date",
+        "ev-form-description",
+        "ev-image-left-side-damage",
+        "ev-clause-c-04"
+      ],
+      "assertions": []
+    }
+  ],
+  "errors": [
+    {
+      "state": "needs_human_review",
+      "stage": "arbiter",
+      "detail": "fraud_review: score 0.81 (high); signals S01, S02, S04, S11",
+      "source_ref": null
+    }
+  ],
+  "letter": "VeriClaim Mutual (fictional insurer - prototype)\nRe: claim CLM-SYN-003\nDRAFT - to be reviewed by a claims adjuster before sending\n\nDear policyholder,\n\nYour claim requires additional verification before we can reach a decision. A claims adjuster will contact you to confirm some details of your file. No decision has been taken yet.\n\nContract references:\n  - Clause C-01 (Collision damage)\n  - Clause C-04 (Fraud review)\n\nSincerely,\nClaims Department\n",
+  "trace": [
+    {
+      "name": "validate",
+      "status": "ok",
+      "ms": 0.06,
+      "detail": ""
+    },
+    {
+      "name": "form_agent",
+      "status": "ok",
+      "ms": 0.49,
+      "detail": ""
+    },
+    {
+      "name": "policy_agent",
+      "status": "ok",
+      "ms": 0.03,
+      "detail": ""
+    },
+    {
+      "name": "document_agent",
+      "status": "ok",
+      "ms": 0.97,
+      "detail": ""
+    },
+    {
+      "name": "image_agent",
+      "status": "ok",
+      "ms": 1.5,
+      "detail": ""
+    },
+    {
+      "name": "eligibility_agent",
+      "status": "ok",
+      "ms": 0.06,
+      "detail": ""
+    },
+    {
+      "name": "fraud_aggregator",
+      "status": "ok",
+      "ms": 0.2,
+      "detail": ""
+    },
+    {
+      "name": "consistency_auditor",
+      "status": "ok",
+      "ms": 0.04,
+      "detail": ""
+    },
+    {
+      "name": "clause_agent",
+      "status": "ok",
+      "ms": 0.39,
+      "detail": ""
+    },
+    {
+      "name": "arbiter",
+      "status": "ok",
+      "ms": 0.1,
+      "detail": ""
+    },
+    {
+      "name": "letter",
+      "status": "ok",
+      "ms": 0.02,
+      "detail": ""
+    }
+  ],
+  "total_ms": 3.97
+}

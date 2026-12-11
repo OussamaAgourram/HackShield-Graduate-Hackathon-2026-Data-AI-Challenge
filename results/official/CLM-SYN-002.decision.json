@@ -1,0 +1,118 @@
+{
+  "claim_id": "CLM-SYN-002",
+  "decision": "undetermined",
+  "route": "human_review",
+  "status": "ok",
+  "fraud_score": 0.37,
+  "fraud_risk": "unknown",
+  "fraud_signals": [
+    "S05 damage_not_corroborated (w=0.30): claimed impact zone (front) is photographed but shows no damage [ev-form-description, ev-image-front-bumper-clear]",
+    "S06 high_amount_unsupported (w=0.10): declared amount 4200 EUR exceeds 3000 EUR with no repair estimate [ev-form-declared-amount]"
+  ],
+  "eligible_amount_eur": null,
+  "deductible_eur": null,
+  "citations": [
+    "ev-image-front-bumper-clear",
+    "ev-form-declared-amount",
+    "C-03"
+  ],
+  "clause_citations": [
+    "C-03"
+  ],
+  "confidence": 0.88,
+  "needs_human_review": true,
+  "review_reasons": [
+    "missing_evidence: a usable photo showing the claimed damage; a readable repair estimate"
+  ],
+  "explanation": "Required evidence is missing: a usable photo showing the claimed damage; a readable repair estimate [C-03]. Observations: claimed impact zone (front) is photographed but shows no damage | declared amount 4200 EUR exceeds 3000 EUR with no repair estimate. Missing evidence does not prove fraud; it requires human review.",
+  "rationale": [
+    {
+      "step": "evidence-requirement",
+      "text": "Required evidence is missing: a usable photo showing the claimed damage; a readable repair estimate [C-03]. Observations: claimed impact zone (front) is photographed but shows no damage | declared amount 4200 EUR exceeds 3000 EUR with no repair estimate. Missing evidence does not prove fraud; it requires human review.",
+      "cites": [
+        "ev-image-front-bumper-clear",
+        "ev-form-declared-amount",
+        "ev-clause-c-03"
+      ],
+      "assertions": []
+    }
+  ],
+  "errors": [
+    {
+      "state": "needs_human_review",
+      "stage": "arbiter",
+      "detail": "missing_evidence: a usable photo showing the claimed damage; a readable repair estimate",
+      "source_ref": null
+    }
+  ],
+  "letter": "VeriClaim Mutual (fictional insurer - prototype)\nRe: claim CLM-SYN-002\nDRAFT - to be reviewed by a claims adjuster before sending\n\nDear policyholder,\n\nYour claim has been transferred to a claims adjuster for manual review; no decision has been taken yet.\nPlease send us: a usable photo showing the claimed damage; a readable repair estimate.\n\nContract references:\n  - Clause C-03 (Evidence requirement)\n\nSincerely,\nClaims Department\n",
+  "trace": [
+    {
+      "name": "validate",
+      "status": "ok",
+      "ms": 0.04,
+      "detail": ""
+    },
+    {
+      "name": "form_agent",
+      "status": "ok",
+      "ms": 0.6,
+      "detail": ""
+    },
+    {
+      "name": "policy_agent",
+      "status": "ok",
+      "ms": 0.04,
+      "detail": ""
+    },
+    {
+      "name": "document_agent",
+      "status": "ok",
+      "ms": 0.01,
+      "detail": ""
+    },
+    {
+      "name": "image_agent",
+      "status": "ok",
+      "ms": 1.11,
+      "detail": ""
+    },
+    {
+      "name": "eligibility_agent",
+      "status": "ok",
+      "ms": 0.1,
+      "detail": ""
+    },
+    {
+      "name": "fraud_aggregator",
+      "status": "ok",
+      "ms": 0.14,
+      "detail": ""
+    },
+    {
+      "name": "consistency_auditor",
+      "status": "ok",
+      "ms": 0.02,
+      "detail": ""
+    },
+    {
+      "name": "clause_agent",
+      "status": "ok",
+      "ms": 0.5,
+      "detail": ""
+    },
+    {
+      "name": "arbiter",
+      "status": "ok",
+      "ms": 0.06,
+      "detail": ""
+    },
+    {
+      "name": "letter",
+      "status": "ok",
+      "ms": 0.02,
+      "detail": ""
+    }
+  ],
+  "total_ms": 3.46
+}

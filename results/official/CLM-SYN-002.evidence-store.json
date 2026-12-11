@@ -1,0 +1,267 @@
+{
+  "claim_id": "CLM-SYN-002",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident/date",
+      "claim": "The declared incident date is 2026-11-20.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-11-20"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident/type",
+      "claim": "The declared incident type is collision.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "collision",
+        "declared": "collision",
+        "inferred": "collision",
+        "source": "declared"
+      }
+    },
+    {
+      "evidence_id": "ev-form-description",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident/description",
+      "claim": "The claimant describes the incident as: 'Front impact at low speed.'.",
+      "confidence": 1.0,
+      "attributes": {
+        "text": "Front impact at low speed.",
+        "claimed_sides": [
+          "front"
+        ],
+        "claimed_side_known": true,
+        "major_wording": false,
+        "narrative_cues": []
+      }
+    },
+    {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "source_ref": "claim.json#/estimated_amount_eur",
+      "claim": "The claimant declares an estimated damage amount of 4200 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "amount_eur": 4200.0
+      }
+    },
+    {
+      "evidence_id": "ev-form-policy-id",
+      "source_type": "form",
+      "source_ref": "claim.json#/policy_id",
+      "claim": "The claim references policy POL-SYN-AUTO-002.",
+      "confidence": 1.0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-002"
+      }
+    },
+    {
+      "evidence_id": "ev-policy-period",
+      "source_type": "contract",
+      "source_ref": "policy-registry#POL-SYN-AUTO-002/period",
+      "claim": "Policy POL-SYN-AUTO-002 (auto-premium) is effective from 2026-01-01 to 2026-12-31.",
+      "confidence": 1.0,
+      "attributes": {
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31",
+        "product": "auto-premium"
+      }
+    },
+    {
+      "evidence_id": "ev-policy-coverage",
+      "source_type": "contract",
+      "source_ref": "policy-registry#POL-SYN-AUTO-002/coverage",
+      "claim": "Policy POL-SYN-AUTO-002 covers: collision_damage, theft, glass.",
+      "confidence": 1.0,
+      "attributes": {
+        "coverage": [
+          "collision_damage",
+          "theft",
+          "glass"
+        ],
+        "has_collision_damage": true
+      }
+    },
+    {
+      "evidence_id": "ev-policy-deductible",
+      "source_type": "contract",
+      "source_ref": "policy-registry#POL-SYN-AUTO-002/deductible",
+      "claim": "The policy deductible is 500 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "deductible_eur": 500.0,
+        "mismatch": []
+      }
+    },
+    {
+      "evidence_id": "ev-image-front-bumper-clear",
+      "source_type": "image",
+      "source_ref": "../sample-claim/damage-front-bumper.svg",
+      "claim": "The image shows no notable damage on the front (bumper) of the vehicle.",
+      "confidence": 0.88,
+      "attributes": {
+        "assessed": true,
+        "usable": true,
+        "damage_detected": false,
+        "severity": "none",
+        "damage_area_ratio": 0.0,
+        "zone_sides": [
+          "front"
+        ],
+        "zone_parts": [
+          "bumper"
+        ],
+        "text_geometry_agree": true,
+        "method": "svg-geometry+metadata",
+        "exif_date": null
+      }
+    },
+    {
+      "evidence_id": "ev-eligibility",
+      "source_type": "contract",
+      "source_ref": "derived:form+policy",
+      "claim": "Eligibility: eligible - collision inside the policy period with collision_damage coverage active.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "collision",
+        "in_policy_period": true,
+        "collision_cover_active": true,
+        "exclusion": null,
+        "eligible": true,
+        "reasons": [
+          "collision inside the policy period with collision_damage coverage active"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev-clause-c-01",
+      "source_type": "contract",
+      "source_ref": "contract#C-01",
+      "claim": "Clause C-01 (Collision damage): Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+      "confidence": 0.99,
+      "attributes": {
+        "clause_id": "C-01",
+        "title": "Collision damage",
+        "intents": [
+          "coverage"
+        ],
+        "similarity": 0.989,
+        "margin": 0.871,
+        "text": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event."
+      }
+    },
+    {
+      "evidence_id": "ev-clause-c-03",
+      "source_type": "contract",
+      "source_ref": "contract#C-03",
+      "claim": "Clause C-03 (Evidence requirement): The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+      "confidence": 0.99,
+      "attributes": {
+        "clause_id": "C-03",
+        "title": "Evidence requirement",
+        "intents": [
+          "evidence_gap"
+        ],
+        "similarity": 0.875,
+        "margin": 0.783,
+        "text": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review."
+      }
+    },
+    {
+      "evidence_id": "ev-clause-c-04",
+      "source_type": "contract",
+      "source_ref": "contract#C-04",
+      "claim": "Clause C-04 (Fraud review): Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+      "confidence": 0.99,
+      "attributes": {
+        "clause_id": "C-04",
+        "title": "Fraud review",
+        "intents": [
+          "contradiction"
+        ],
+        "similarity": 0.814,
+        "margin": 0.659,
+        "text": "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud."
+      }
+    },
+    {
+      "evidence_id": "ev-clause-c-05",
+      "source_type": "contract",
+      "source_ref": "contract#C-05",
+      "claim": "Clause C-05 (Deductible): When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+      "confidence": 0.99,
+      "attributes": {
+        "clause_id": "C-05",
+        "title": "Deductible",
+        "intents": [
+          "deductible"
+        ],
+        "similarity": 0.979,
+        "margin": 0.885,
+        "text": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount."
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.37,
+    "signals": [
+      "S05 damage_not_corroborated (w=0.30): claimed impact zone (front) is photographed but shows no damage [ev-form-description, ev-image-front-bumper-clear]",
+      "S06 high_amount_unsupported (w=0.10): declared amount 4200 EUR exceeds 3000 EUR with no repair estimate [ev-form-declared-amount]"
+    ],
+    "risk_level": "unknown",
+    "evidence_sufficiency": 0.0,
+    "missing_evidence": [
+      "a usable photo showing the claimed damage",
+      "a readable repair estimate"
+    ],
+    "hits": [
+      {
+        "signal_id": "S05",
+        "name": "damage_not_corroborated",
+        "weight": 0.3,
+        "material": false,
+        "payout_related": true,
+        "detail": "claimed impact zone (front) is photographed but shows no damage",
+        "evidence_ids": [
+          "ev-form-description",
+          "ev-image-front-bumper-clear"
+        ]
+      },
+      {
+        "signal_id": "S06",
+        "name": "high_amount_unsupported",
+        "weight": 0.1,
+        "material": false,
+        "payout_related": true,
+        "detail": "declared amount 4200 EUR exceeds 3000 EUR with no repair estimate",
+        "evidence_ids": [
+          "ev-form-declared-amount"
+        ]
+      }
+    ],
+    "skipped": [
+      "S01: not evaluated - needs both the declared amount and the repair-estimate amount",
+      "S02: not evaluated - needs the incident date and the estimate date",
+      "S03: not evaluated - needs the incident date and the declaration date",
+      "S09: not evaluated - needs the incident date and the declaration date",
+      "S10: not evaluated - no claim history provided",
+      "S12: not evaluated - needs a photo with an EXIF capture date",
+      "S13: not evaluated - needs the estimate zone and the claimed zone"
+    ],
+    "note": "Fraud score is a prioritisation index for human reviewers, not proof of fraud."
+  },
+  "consistency": {
+    "status": "ambiguous",
+    "issues": [
+      "S05: claimed impact zone (front) is photographed but shows no damage"
+    ],
+    "material_issue_ids": []
+  },
+  "errors": []
+}

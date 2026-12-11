@@ -23,6 +23,9 @@ eval = ["matplotlib>=3.7", "reportlab>=4.0"]
 llm = ["litellm>=1.40"]
 dev = ["pytest>=8.0", "fastapi>=0.110", "httpx>=0.27", "python-multipart>=0.0.9", "matplotlib>=3.7", "reportlab>=4.0"]
 
+[project.scripts]
+vericlaim = "vericlaim.cli:main"
+
 [tool.setuptools.packages.find]
 include = ["vericlaim*"]
 
