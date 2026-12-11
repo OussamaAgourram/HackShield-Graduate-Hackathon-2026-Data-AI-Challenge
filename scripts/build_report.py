@@ -381,7 +381,8 @@ A(P(f"Two outcomes deserve comment. Case SYN-002 has a fraud index of {official[
     f"high; the claim is sent to a handler and the draft letter states that missing evidence is not evidence of fraud. Case SYN-003 is "
     f"referred for verification without accusation: its explanation characterises the contradictions as grounds for verification, not as "
     f"proof of fraud. Degraded variants are reproducible in the web demonstration and in the robustness suite; for example, removing the "
-    f"estimate from the demonstration claim turns an automatic approval into a human review citing clause C-03."))
+    f"estimate from the demonstration claim turns an automatic approval into a human review citing clause C-03. Screenshots of "
+    f"these cases in the web demonstration are reproduced in Appendix C."))
 
 A(P("8.2 Errors", H2))
 miss_grp: dict = {}
@@ -563,6 +564,39 @@ A(P("Appendix B. Tools", H1))
 A(P("No external AI service or API key is required to install, test or run the prototype. The team used an AI coding assistant (Claude, "
     "Anthropic) during development for implementation support and code review; design choices, tests and results were reviewed and "
     "validated by the team."))
+
+A(P("Appendix C. The Prototype Interface", H1))
+A(P("The screenshots below were taken from the web demonstration (python -m vericlaim serve) on the organisers' reference cases. "
+    "Together they cover the four kinds of outcome and the elements the evaluation guide asks to see: the incoming claim, the readers' "
+    "findings, the evidence store with its identifiers, the decision with its citations and fraud index, the draft letter, and the "
+    "behaviour on a degraded file."))
+A(P("C.1 Automatic acceptance: CLM-SYN-001", H2))
+A(fig("ui_syn001.png", 15.5, "Result page for CLM-SYN-001, a parking collision with a complete file. The decision card shows the outcome "
+      "(covered), the route (automatic), the payable amount (1,550 EUR) and the citation chips: evidence identifiers and clauses C-01 "
+      "and C-05. No fraud signal fires, the risk is low with full evidence sufficiency, no contradiction is found, and the stage trace "
+      "gives the time taken by each component."))
+A(fig("ui_syn001_letter.png", 15.5, "CLM-SYN-001. (a) The rationale, in which every step cites the evidence and the clause it relies "
+      "on, including the arithmetic of the deductible. (b) The draft acceptance letter, which states the estimate, the deductible, the "
+      "amount payable and the clauses applied."))
+A(P("C.2 Missing evidence: CLM-SYN-002", H2))
+A(fig("ui_syn002.png", 15.5, "CLM-SYN-002, a front impact whose photograph shows no damage and whose repair estimate is missing. "
+      "(a) The claim is routed to human review under clause C-03. Two signals fire (S05, undamaged claimed zone; S06, high amount without "
+      "an estimate), but the risk level is reported as unknown because the evidence is insufficient, and the explanation states that "
+      "missing evidence does not prove fraud. (b) The draft letter lists the documents the policyholder must provide."))
+A(P("C.3 Fraud referral: CLM-SYN-003", H2))
+A(fig("ui_overview.png", 15.5, "Result page for CLM-SYN-003: a declared amount 430 per cent above the estimate, an estimate dated before "
+      "the incident and a narrative inconsistent with the photograph. Four signals give an index of 0.81 (high); the claim is referred "
+      "to fraud review under clause C-04, and the explanation presents the contradictions as grounds for verification, not as proof."))
+A(fig("ui_evidencestore.png", 15.5, "Evidence store of CLM-SYN-003 as displayed in the demonstration: each finding with its identifier, "
+      "source file and field, extracted statement and confidence. This table is the only input of the arbiter; the blind-check button "
+      "re-runs the arbiter on it alone and obtains the same decision."))
+A(P("C.4 Degraded files", H2))
+A(fig("ui_degrade_menu.png", 11.0, "The degraded-file menu of the demonstration, which applies any of the thirteen perturbations of the "
+      "robustness suite to a reference claim: missing, corrupted or empty documents, inconsistent dates, unknown policy, unsupported "
+      "attachment and unassessable photographs."))
+A(fig("ui_degraded.png", 15.5, "Degraded-file behaviour. (a) With a complete file, CLM-SYN-001 is covered and paid automatically "
+      "(1,550 EUR, clauses C-01 and C-05). (b) With the repair estimate removed, the same claim is routed to human review under clause "
+      "C-03, and the fraud risk is reported as unknown rather than low."))
 
 doc = BaseDocTemplate(str(OUT), pagesize=A4, leftMargin=2.5 * cm, rightMargin=2.5 * cm, topMargin=2.5 * cm, bottomMargin=2.3 * cm,
                       title="VeriClaim: Explainable and Traceable Triage of Motor-Insurance Claims", author=f"Team {TEAM['team_name']}",
