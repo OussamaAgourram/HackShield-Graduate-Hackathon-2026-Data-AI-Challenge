@@ -1,55 +1,61 @@
-"""Build report/VeriClaim_Report.pdf from results/*.json, report/figures/*.png and report/team.json.
+"""Build report/VeriClaim_Report.pdf (academic layout: black and white, serif, double-spaced body).
 
-Every number in the text comes from results/evaluation/metrics.json, supplementary.json or the decision files: re-run after any new evaluation.
+Every figure quoted in the text is read from results/evaluation/metrics.json, supplementary.json, the prediction
+files or the per-case decision records, so the report stays consistent with the committed results.
+Run after any new evaluation:  python scripts/build_report.py
 """
 from __future__ import annotations
 
 import json
 import re
 import sys
+from datetime import date
 from pathlib import Path
 
 from PIL import Image as PILImage
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_LEFT
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import cm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import (BaseDocTemplate, Frame, Image, KeepTogether, PageBreak, PageTemplate, Paragraph, Spacer, Table, TableStyle)
+from reportlab.platypus import (BaseDocTemplate, Frame, Image, KeepTogether, PageBreak, PageTemplate, Paragraph, Spacer, Table,
+                                TableStyle)
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 RES, FIG, OUT = ROOT / "results", ROOT / "report" / "figures", ROOT / "report" / "VeriClaim_Report.pdf"
-M = json.loads((RES / "evaluation" / "metrics.json").read_text())
-S = json.loads((RES / "evaluation" / "supplementary.json").read_text())
-TEAM = json.loads((ROOT / "report" / "team.json").read_text())
-PRED = json.loads((RES / "evaluation" / "predictions_test.json").read_text())
-DEVP = json.loads((RES / "evaluation" / "predictions_dev.json").read_text())
+M = json.loads((RES / "evaluation" / "metrics.json").read_text(encoding="utf-8"))
+S = json.loads((RES / "evaluation" / "supplementary.json").read_text(encoding="utf-8"))
+TEAM = json.loads((ROOT / "report" / "team.json").read_text(encoding="utf-8"))
+PRED = json.loads((RES / "evaluation" / "predictions_test.json").read_text(encoding="utf-8"))
+DEVP = json.loads((RES / "evaluation" / "predictions_dev.json").read_text(encoding="utf-8"))
 T, D = M["test"], M["dev"]
 
-# ------------------------------------------------------------------ fonts & styles
-FD = Path("/usr/share/fonts/truetype/dejavu")
-for name, f in (("DV", "DejaVuSans.ttf"), ("DV-B", "DejaVuSans-Bold.ttf"), ("DV-I", "DejaVuSans-Oblique.ttf"), ("DV-BI", "DejaVuSans-BoldOblique.ttf"),
-                ("DVC", "DejaVuSansCondensed.ttf"), ("DVC-B", "DejaVuSansCondensed-Bold.ttf"), ("DVC-I", "DejaVuSansCondensed-Oblique.ttf"),
-                ("DVC-BI", "DejaVuSansCondensed-BoldOblique.ttf"), ("DVM", "DejaVuSansMono.ttf")):
+# ------------------------------------------------------------------ fonts and styles (black and white, serif)
+FD = Path("/usr/share/fonts/truetype/liberation")
+for name, f in (("Serif", "LiberationSerif-Regular.ttf"), ("Serif-B", "LiberationSerif-Bold.ttf"),
+                ("Serif-I", "LiberationSerif-Italic.ttf"), ("Serif-BI", "LiberationSerif-BoldItalic.ttf"),
+                ("Mono", "LiberationMono-Regular.ttf")):
     pdfmetrics.registerFont(TTFont(name, str(FD / f)))
-pdfmetrics.registerFontFamily("DV", normal="DV", bold="DV-B", italic="DV-I", boldItalic="DV-BI")
-pdfmetrics.registerFontFamily("DVC", normal="DVC", bold="DVC-B", italic="DVC-I", boldItalic="DVC-BI")
+pdfmetrics.registerFontFamily("Serif", normal="Serif", bold="Serif-B", italic="Serif-I", boldItalic="Serif-BI")
 
-INK, INK2, LINE, ACC, ACC_BG = colors.HexColor("#191919"), colors.HexColor("#555555"), colors.HexColor("#dfe4ea"), colors.HexColor("#1757ac"), colors.HexColor("#e8eef7")
-WARN_BG, WARN = colors.HexColor("#fff6e0"), colors.HexColor("#b26a00")
-BODY = ParagraphStyle("body", fontName="DV", fontSize=8.8, leading=12.4, textColor=INK, spaceAfter=5, alignment=TA_LEFT)
-SMALL = ParagraphStyle("small", parent=BODY, fontSize=7.6, leading=10.2, textColor=INK2, spaceAfter=3)
-CELL = ParagraphStyle("cell", parent=BODY, fontName="DVC", fontSize=7.8, leading=10, spaceAfter=0)
-CELLB = ParagraphStyle("cellb", parent=CELL, fontName="DVC-B")
-H1 = ParagraphStyle("h1", parent=BODY, fontName="DV-B", fontSize=13.5, leading=17, spaceBefore=12, spaceAfter=6, textColor=ACC)
-H2 = ParagraphStyle("h2", parent=BODY, fontName="DV-B", fontSize=10.2, leading=13, spaceBefore=8, spaceAfter=3)
-CAP = ParagraphStyle("cap", parent=SMALL, fontName="DV-I", spaceBefore=2, spaceAfter=8)
-BUL = ParagraphStyle("bul", parent=BODY, leftIndent=12, bulletIndent=2, spaceAfter=2.5)
-MONO = ParagraphStyle("mono", parent=BODY, fontName="DVM", fontSize=7.4, leading=9.8, backColor=colors.HexColor("#f3f5f8"), borderPadding=4, spaceAfter=8)
-TITLE = ParagraphStyle("title", parent=BODY, fontName="DV-B", fontSize=21, leading=26, textColor=ACC, spaceAfter=2)
-SUB = ParagraphStyle("sub", parent=BODY, fontSize=10.5, leading=14, textColor=INK2, spaceAfter=10)
+BLACK, GREY = colors.black, colors.HexColor("#4d4d4d")
+BODY = ParagraphStyle("body", fontName="Serif", fontSize=11.5, leading=23, textColor=BLACK, alignment=TA_JUSTIFY,
+                      spaceAfter=6, firstLineIndent=0)                     # double spacing: leading = 2 x font size
+ABS = ParagraphStyle("abs", parent=BODY, fontSize=11, leading=16.5, leftIndent=1.2 * cm, rightIndent=1.2 * cm)
+CELL = ParagraphStyle("cell", parent=BODY, fontSize=9.5, leading=12, alignment=TA_LEFT, spaceAfter=0)
+CELLB = ParagraphStyle("cellb", parent=CELL, fontName="Serif-B")
+H1 = ParagraphStyle("h1", parent=BODY, fontName="Serif-B", fontSize=14, leading=20, spaceBefore=16, spaceAfter=6, alignment=TA_LEFT, keepWithNext=1)
+H2 = ParagraphStyle("h2", parent=BODY, fontName="Serif-B", fontSize=12, leading=18, spaceBefore=10, spaceAfter=4, alignment=TA_LEFT, keepWithNext=1)
+CAP = ParagraphStyle("cap", parent=BODY, fontSize=10, leading=13, alignment=TA_JUSTIFY, spaceBefore=4, spaceAfter=14)
+BUL = ParagraphStyle("bul", parent=BODY, leftIndent=18, bulletIndent=4, spaceAfter=2)
+MONO = ParagraphStyle("mono", parent=BODY, fontName="Mono", fontSize=9, leading=13, alignment=TA_LEFT, leftIndent=12)
+TITLE = ParagraphStyle("title", parent=BODY, fontName="Serif-B", fontSize=20, leading=26, alignment=TA_CENTER, spaceAfter=10)
+SUB = ParagraphStyle("sub", parent=BODY, fontSize=13, leading=19, alignment=TA_CENTER, spaceAfter=6)
+CENTER = ParagraphStyle("center", parent=BODY, alignment=TA_CENTER, leading=17, fontSize=11.5)
+REF = ParagraphStyle("ref", parent=BODY, fontSize=10.5, leading=15, leftIndent=18, firstLineIndent=-18, alignment=TA_LEFT)
 
 
 def esc(s) -> str:
@@ -60,34 +66,40 @@ def P(t, st=BODY):
     return Paragraph(t, st)
 
 
+def code(s: str) -> str:
+    return f"<font name='Mono' size='10'>{s}</font>"
+
+
 def bullets(items):
     return [Paragraph(t, BUL, bulletText="•") for t in items]
 
 
-def table(rows, widths, header=True, zebra=False, font=CELL):
-    data = [[c if not isinstance(c, str) else Paragraph(c, CELLB if (header and i == 0) else font) for c in r] for i, r in enumerate(rows)]
-    t = Table(data, colWidths=[w * cm for w in widths], repeatRows=1 if header else 0)
-    st = [("VALIGN", (0, 0), (-1, -1), "TOP"), ("LINEBELOW", (0, 0), (-1, -1), 0.4, LINE), ("TOPPADDING", (0, 0), (-1, -1), 2.6),
-          ("BOTTOMPADDING", (0, 0), (-1, -1), 2.6), ("LEFTPADDING", (0, 0), (-1, -1), 4), ("RIGHTPADDING", (0, 0), (-1, -1), 4)]
-    if header:
-        st += [("BACKGROUND", (0, 0), (-1, 0), ACC_BG), ("LINEBELOW", (0, 0), (-1, 0), 0.8, ACC)]
-    if zebra:
-        st += [("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f8f9fb")])]
-    t.setStyle(TableStyle(st))
-    return t
+def table(rows, widths, caption=None):
+    """Academic table: rules above, below the header and at the bottom; no shading, no vertical lines."""
+    data = [[c if not isinstance(c, str) else Paragraph(c, CELLB if i == 0 else CELL) for c in r] for i, r in enumerate(rows)]
+    t = Table(data, colWidths=[w * cm for w in widths], repeatRows=1)
+    t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"),
+                           ("LINEABOVE", (0, 0), (-1, 0), 1.0, BLACK), ("LINEBELOW", (0, 0), (-1, 0), 0.6, BLACK),
+                           ("LINEBELOW", (0, -1), (-1, -1), 1.0, BLACK),
+                           ("TOPPADDING", (0, 0), (-1, -1), 3), ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                           ("LEFTPADDING", (0, 0), (-1, -1), 4), ("RIGHTPADDING", (0, 0), (-1, -1), 4)]))
+    out = []
+    if caption:
+        out.append(Paragraph(caption, ParagraphStyle("tcap", parent=CAP, spaceBefore=6, spaceAfter=4, keepWithNext=1)))
+    out.append(t)
+    out.append(Spacer(1, 10))
+    return KeepTogether(out) if len(rows) < 14 else out
 
 
-def box(text, bg=WARN_BG, edge=WARN):
-    t = Table([[Paragraph(text, ParagraphStyle("bx", parent=BODY, fontSize=8.4, leading=11.8, spaceAfter=0))]], colWidths=[17 * cm])
-    t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), bg), ("BOX", (0, 0), (-1, -1), 0.8, edge), ("LEFTPADDING", (0, 0), (-1, -1), 8),
-                           ("RIGHTPADDING", (0, 0), (-1, -1), 8), ("TOPPADDING", (0, 0), (-1, -1), 6), ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))
-    return t
+FIG_N = [0]
 
 
 def fig(name, width_cm, caption):
+    FIG_N[0] += 1
     p = FIG / name
     w, h = PILImage.open(p).size
-    return KeepTogether([Image(str(p), width=width_cm * cm, height=width_cm * cm * h / w), P(caption, CAP)])
+    return KeepTogether([Spacer(1, 4), Image(str(p), width=width_cm * cm, height=width_cm * cm * h / w),
+                         P(f"<b>Figure {FIG_N[0]}.</b> {caption}", CAP)])
 
 
 pct = lambda x, d=1: "n/a" if x is None else f"{100 * x:.{d}f}%"
@@ -95,10 +107,14 @@ pct = lambda x, d=1: "n/a" if x is None else f"{100 * x:.{d}f}%"
 
 def pagefn(canvas, doc):
     canvas.saveState()
-    canvas.setFont("DVC", 7.4); canvas.setFillColor(INK2)
-    canvas.drawString(2 * cm, 1.2 * cm, "VeriClaim: explainable claim triage. HackShield Graduate Hackathon 2026, challenge E2")
-    canvas.drawRightString(A4[0] - 2 * cm, 1.2 * cm, f"Page {doc.page}")
-    canvas.setStrokeColor(LINE); canvas.line(2 * cm, 1.55 * cm, A4[0] - 2 * cm, 1.55 * cm)
+    canvas.setFont("Serif", 9.5)
+    canvas.setFillColor(BLACK)
+    if doc.page > 1:
+        canvas.drawString(2.5 * cm, A4[1] - 1.5 * cm, "VeriClaim: explainable and traceable claim triage")
+        canvas.drawRightString(A4[0] - 2.5 * cm, A4[1] - 1.5 * cm, f"Team {TEAM['team_name']}")
+        canvas.setLineWidth(0.4)
+        canvas.line(2.5 * cm, A4[1] - 1.65 * cm, A4[0] - 2.5 * cm, A4[1] - 1.65 * cm)
+    canvas.drawCentredString(A4[0] / 2, 1.3 * cm, str(doc.page))
     canvas.restoreState()
 
 
@@ -135,340 +151,423 @@ auto_share = SCENARIOS["clean_collision"], SCENARIOS["mechanical_failure"] + SCE
 n_auto_lab = sum(1 for x in PRED if x["label_route"] == "automatic")
 n_rev_lab = T["n"] - n_auto_lab
 placeholders = [v for v in [TEAM["team_name"], *[m[k] for m in TEAM["members"] for k in ("name", "email")]] if "TO FILL" in v]
+silent_sigs = [k for k in abl if dloss(k) == (0, 0)]
 
 story: list = []
+
+
+_pending: list = []      # headings waiting to be bound to the next block, so a heading never ends a page
+
+
 def A(x):
-    story.extend(x) if isinstance(x, list) else story.append(x)
+    items = x if isinstance(x, list) else [x]
+    for it in items:
+        if isinstance(it, Paragraph) and it.style.name in ("h1", "h2"):
+            _pending.append(it)
+        elif _pending:
+            story.append(KeepTogether(_pending + [it]))
+            _pending.clear()
+        else:
+            story.append(it)
 
 
-# ------------------------------------------------------------------ title + team
-A(P("VeriClaim", TITLE))
-A(P("Explainable, traceable processing of motor-insurance claims: multimodal evidence, a blind arbiter and verifiable citations", SUB))
-A(P("Final report: HackShield Graduate Hackathon 2026, challenge E2 (Data / AI)", SMALL))
-A(Spacer(1, 6))
-rows = [["Team name (as registered)", "Member", "Role", "Email"]]
+n_wrong_routes = T["n"] - round(T["route_accuracy"] * T["n"])
+n_auto_ok = sum(1 for x in PRED if x["label_route"] == "automatic")
+
+# ================================================================== title page
+A(Spacer(1, 0.6 * cm))
+A(P("VeriClaim: Explainable and Traceable Triage of Motor-Insurance Claims", TITLE))
+A(P("Final Report", SUB))
+A(P("HackShield Graduate Hackathon 2026, Challenge E2 (Data and AI)", SUB))
+A(Spacer(1, 0.4 * cm))
+rows = [["Team", "Member", "Email"]]
 for i, m in enumerate(TEAM["members"]):
-    rows.append([esc(TEAM["team_name"]) if i == 0 else "", esc(m["name"]), esc(m["role"]), esc(m["email"])])
-A(table(rows, [4.6, 4.2, 3.6, 4.6]))
-A(P(f"Repository: fork of <font name='DVM'>BendaoudHamza/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge</font>, branch "
-    f"<font name='DVM'>BRANCH_{esc(TEAM.get('squad_name_for_branch', ''))}</font>. Code fingerprint of the evaluated code: "
-    f"<font name='DVM'>{M['provenance']['code_sha256']}</font>.", SMALL))
-A(Spacer(1, 4))
+    rows.append([esc(TEAM["team_name"]) if i == 0 else "", esc(m["name"]), esc(m["email"])])
+A(table(rows, [4.0, 5.5, 6.5]))
+A(Spacer(1, 0.4 * cm))
+A(P(f"Repository: fork of {code('BendaoudHamza/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge')}<br/>"
+    f"Branch: {code('BRANCH_' + esc(TEAM['squad_name_for_branch']))}<br/>"
+    f"Fingerprint of the evaluated code: {code(M['provenance']['code_sha256'])}<br/>"
+    f"{date.today().strftime('%d %B %Y')}", CENTER))
+A(Spacer(1, 0.5 * cm))
+A(P("<b>Abstract</b>", ParagraphStyle("abh", parent=CENTER, fontName="Serif-B")))
+A(P(f"We present VeriClaim, a prototype that processes a motor-insurance claim file and produces a decision whose every statement "
+    f"can be traced to the evidence that supports it. Specialist components read the claim form, the policy, the repair estimate "
+    f"(plain text, PDF or scanned image) and the damage photographs, and record each finding as identified evidence in a shared, "
+    f"schema-validated store. A blind arbiter decides from that store alone, and a validator rejects any decision that cites "
+    f"non-existent evidence, an unretrieved contract clause or a statement contradicted by the evidence. Fraud risk is expressed as an "
+    f"explainable index built from thirteen signals and is used to prioritise verification, never as an accusation. On the four reference "
+    f"cases supplied by the organisers the system reproduces every expected outcome. On a held-out set of {T['n']} generated claims it "
+    f"reaches a decision accuracy of {pct(T['decision_accuracy'])} and a route accuracy of {pct(T['route_accuracy'])}, with no claim "
+    f"approved automatically in error and no claim requiring review handled automatically. Because these claims come from our own "
+    f"generator, the results measure the recovery of designed scenarios rather than performance on real data; the limitations are "
+    f"discussed explicitly.", ABS))
+A(PageBreak())
 
-# ------------------------------------------------------------------ 1 summary
-A(P("1. Summary", H1))
-A(P(f"VeriClaim turns an automobile-insurance claim file into one of three outcomes, <i>covered</i>, <i>not covered</i> or <i>undetermined</i>, sent to one of three routes "
-    f"(<i>automatic</i>, <i>human review</i>, <i>fraud review</i>). Specialist agents read the claim form, the policy, the repair estimate (text, PDF or scan) and the damage photos and write "
-    f"<b>evidence</b>, each item with an id, a source and a confidence, into a validated <b>EvidenceStore</b>. A <b>blind arbiter</b> then decides from the EvidenceStore alone, "
-    f"and a validator rejects any citation that does not exist or does not support the sentence that cites it. The fraud score is an explainable triage index "
-    f"(13 signals combined by a noisy-OR), never an accusation."))
-A(table([
-    ["Question", "Answer (held-out synthetic test split, n = %d)" % T["n"]],
-    ["Do the four supplied cases and the starter demo claim give the expected result?", "Yes: covered / human review (missing estimate) / fraud review / not covered, with the required clauses (section 9.1)."],
-    ["Decision accuracy; route accuracy", f"{pct(T['decision_accuracy'])}; {pct(T['route_accuracy'])}"],
-    ["Claims wrongly approved automatically; claims needing review but handled automatically", f"{T['false_auto_accept']}; {T['missed_review']} (the always-automatic baseline approves {base['always_automatic']['false_auto_accept']} wrongly)"],
-    ["Share handled automatically / by human review / by fraud review", f"{pct(T['automation_rate'])} / {pct(T['human_review_rate'])} / {pct(T['fraud_review_rate'])}"],
-    ["Fraud-review precision and recall (seeded fraud); score AUC", f"{fs['precision']:.2f} and {fs['recall']:.2f}; AUC {T['fraud_auc']:.3f}. Every missed fraud still reached a human reviewer."],
-    ["Citations that exist; that support the conclusion", f"{pct(T['citation_exist_rate'], 0)}; {pct(S['citations_support_conclusion']['rate'], 0)} (independent check)"],
-    ["Latency per claim (2 CPUs, no network); cost per claim", f"mean {lat['mean']:.0f} ms, p95 {lat['p95']:.0f} ms; no API call by default"],
-], [6.6, 10.4]))
-A(Spacer(1, 5))
-A(box("<b>How far to trust these numbers.</b> The test claims are generated by us from a latent model we wrote, and the detectors were written by the same people. The results show how well the pipeline "
-      "recovers our own assumptions about claims, not how it would perform on real insurance data. The recommended VehiDE dataset could not be downloaded in our environment, no damage detector is "
-      "bundled (raster photos are reported as <i>not assessed</i> and sent to review), the fraud weights are expert priors rather than calibrated values, and the optional LLM arbiter was "
-      "tested only against scripted fake responses. Section 12 lists what is not measured."))
+# ================================================================== 1 introduction
+A(P("1. Introduction", H1))
+A(P("A claims handler who receives a motor-insurance claim must establish whether the loss is covered, determine the amount payable, "
+    "and decide whether any inconsistency justifies further verification. The decision must also be defensible: the handler has to be "
+    "able to state which document supports each conclusion. Systems in which a single model reads every document and returns an answer "
+    "are difficult to audit, whereas purely rule-based systems cannot read documents and photographs. The challenge therefore asks for an "
+    "intermediate design that is multimodal, explainable, traceable, robust to missing or invalid inputs, and measured."))
+A(P("Our approach separates <i>reading</i> from <i>deciding</i>. Reading components never decide; they emit evidence, each item carrying "
+    "an identifier, its source and a confidence. The deciding component never reads a raw file; it receives only the evidence store. As a "
+    "consequence, every sentence of a decision can be traced through an evidence identifier to a file and to the method that extracted it. "
+    "The decision component is rule-based by default, which makes it deterministic, free of charge and reproducible, and it can be replaced "
+    "by a language model that must pass the same validation."))
+A(P("The prototype covers every capability required by the brief. It receives and validates a claim file; it analyses four modalities "
+    "(structured form data and free text, documents, photographs and contract text); it extracts structured evidence; it retrieves the "
+    "applicable contract clauses; it computes an explainable fraud-risk index; it decides between covered, not covered and human review; "
+    "and it handles missing documents, contradictions and invalid outputs through explicit error states. It is delivered with a command-line "
+    "interface, an HTTP API, a web demonstration, an automated test suite and a reproducible evaluation."))
 
-# ------------------------------------------------------------------ 2 description
-A(P("2. Project description", H1))
-A(P("<b>Problem.</b> A claims handler receives a folder: a declaration, photos, a repair estimate, a policy and a contract. The handler must decide whether the claim is covered, how much is payable, "
-    "and whether anything looks inconsistent enough to warrant verification, and must be able to justify the decision. Fully probabilistic pipelines (a model reads everything and answers) are hard to audit; "
-    "pure rules do not read documents. The challenge asks for a prototype in between: multimodal, explainable, traceable, robust to missing or invalid inputs, and measured."))
-A(P("<b>Our approach.</b> Separate <i>reading</i> from <i>deciding</i>. Readers (form, policy, document, image agents) never decide; they emit evidence. The decider never reads a raw file; it sees only the "
-    "EvidenceStore, so every statement in a decision can be traced to an evidence id and, through it, to a file and an extraction method. The decider is rule-based by default (deterministic, free, "
-    "reproducible) and can be replaced by an LLM that must pass the same validator."))
-A(P("<b>What the prototype does.</b>"))
-A(bullets([
-    "receives a claim as a folder, a <font name='DVM'>claim.json</font> or a dataset file (CLI, HTTP upload, web UI) and validates it (dates, amounts, policy lookup, files present and readable);",
-    "extracts structured evidence from four modalities: form text (French and English), policy record, repair estimate (<font name='DVM'>.txt</font>, text-layer PDF, scanned PNG/JPG or scanned PDF via OCR) and photos;",
-    "retrieves the applicable contract clauses (hybrid lexical retrieval) and decides eligibility, the payable amount (estimate minus deductible) and the route;",
-    "computes a fraud-risk score from 13 explainable signals, each pointing at the evidence that triggered it, and an evidence-sufficiency indicator;",
-    "handles missing documents, contradictory information, corrupt or unreadable files, invalid or unsupported inputs and invalid arbiter outputs through explicit error states;",
-    "produces a decision record (JSON, with a schema), a rationale with citations, a stage-by-stage trace and a draft letter that never accuses the policyholder.",
-]))
-A(P("<b>What it deliberately does not do.</b> It does not detect damage in real photographs (no detector is bundled; a hook exists), it does not compare claims with each other, and it does not decide "
-    "anything it cannot justify: perils the contract is silent on (fire, theft, glass) are sent to a human with an explicit abstention."))
-
-# ------------------------------------------------------------------ 3 architecture
-A(P("3. Architecture and workflow", H1))
-A(P("The pipeline is a static graph run by a deterministic Python orchestrator (not an LLM). Each stage is wrapped so that an exception becomes a <font name='DVM'>stage_failed</font> "
-    "error and the graph still completes; the document and image agents run in parallel on scratch stores that are merged in a fixed order, so ids and output stay deterministic."))
-A(fig("fig_architecture.png", 9.6, "Figure 1. Workflow. The dashed box groups the specialists, which only write evidence. The arbiter reads the EvidenceStore only. The validator can send a draft back (LLM backend) and finally reject it to human review."))
-A(P("3.1 Error states and routing", H2))
+# ================================================================== 2 architecture
+A(P("2. Architecture and Workflow", H1))
+A(P("The pipeline is a fixed graph executed by a deterministic Python orchestrator (Figure 1). Each stage is wrapped so that an exception "
+    "is converted into a recorded error state and the graph still completes. The document and image readers run in parallel on separate "
+    "scratch stores that are merged in a fixed order, so that identifiers and outputs remain deterministic."))
+A(fig("fig_architecture.png", 9.0, "Processing workflow. The dashed group contains the reading components, which only write evidence. "
+      "The arbiter reads the evidence store only; the validator may return a draft for regeneration and finally rejects it to human review."))
+A(P("2.1 Error states", H2))
 A(table([
     ["State", "Raised when", "Effect"],
-    ["invalid_input", "malformed date, negative amount, unknown policy, unsupported domain (claim-level); missing, unsupported or unknown-extension file (file-level)", "claim-level: processing stops, human review. File-level: recorded, blocks automatic payment"],
-    ["low_quality", "garbled, empty or low-confidence OCR text; blurred, dark or too small photo", "evidence not used; blocks automatic payment"],
-    ["extraction_failed", "estimate readable but no total amount", "amount unverified; human review"],
-    ["citation_invalid", "arbiter output cites a missing id, a clause not retrieved, or a false assertion, after retries", "draft rejected; fallback to human review"],
-    ["stage_failed", "an agent raised an exception", "graph completes; no automatic payment"],
-    ["needs_human_review", "added whenever the route is not automatic", "records the reasons"],
-], [3.0, 8.4, 5.6]))
-A(Spacer(1, 4))
+    ["invalid_input", "Malformed date, negative amount, unknown policy (claim level); missing, unsupported or unknown file (file level)",
+     "Claim level: processing stops and the claim goes to human review. File level: recorded; blocks automatic payment"],
+    ["low_quality", "Unreadable or low-confidence OCR text; blurred, dark or undersized photograph", "Evidence not used; blocks automatic payment"],
+    ["extraction_failed", "Estimate readable but without a total amount", "Amount unverified; human review"],
+    ["citation_invalid", "Decision cites a missing identifier, an unretrieved clause or a false assertion", "Draft rejected; human review"],
+    ["stage_failed", "A component raised an exception", "Graph completes; no automatic payment"],
+    ["needs_human_review", "Any non-automatic route", "Records the reasons for review"],
+], [3.9, 6.8, 5.3], caption="<b>Table 1.</b> Error states and their effect on the decision."))
+A(P("2.2 Routing rules", H2))
+A(P("The arbiter applies ordered rules; the first applicable rule determines the route. A claim is declined automatically when "
+    "eligibility is false, that is, when the incident falls outside the policy period, when collision cover is absent, or when the loss is a "
+    "mechanical failure without collision (clause C-02). A claim is referred to fraud review when the risk index is high (0.60 or above) or "
+    "when at least one material contradiction is present, such as an estimate dated before the incident or a damage zone that contradicts "
+    "the declaration. A claim is referred to human review when the contract is silent on the peril, when evidence is missing (clause C-03 "
+    "requires a usable photograph showing damage and a readable estimate before automatic approval), when evidence is degraded, when the "
+    "situation is ambiguous, when the amount exceeds the 10,000 EUR authority limit, or when confidence is below 0.70. Otherwise the claim "
+    "is covered and paid automatically; the payable amount is the estimate minus the deductible. All thresholds are defined in a single "
+    "configuration module; they are design priors rather than calibrated values."))
+A(P("2.3 Enforcement of blindness and citation validity", H2))
+A(P("Blindness is structural: the arbiter's interface accepts an evidence store and nothing else. A command-line check and an automated "
+    "test reproduce the same decision after every raw file has been removed. Citations are validated at three levels. Level 1 verifies that "
+    "every cited identifier exists in the store; level 2 verifies that every cited clause was retrieved into the store for this claim; level 3 "
+    "verifies that the assertions attached to a rationale step, for example that the estimate amount equals 1,850 EUR, are true on the cited "
+    "evidence. Decision invariants complete these checks: a covered decision requires eligibility, automatic payment is forbidden when "
+    "evidence is degraded or when fraud risk is not low, a fraud referral requires high risk or a material contradiction, and every "
+    "non-automatic route must state its reasons."))
+
+# ================================================================== 3 data
+A(P("3. Data Sources", H1))
 A(table([
-    ["Route", "Rule (first match wins)"],
-    ["not_covered / automatic", "eligibility is False: outside the policy period, collision cover absent, or mechanical failure without a collision. Payout-related fraud signals are not evaluated (nothing is paid)."],
-    ["human_review", "perils the contract does not mention (abstention); missing evidence (clause C-03: automatic approval needs a damage-showing, usable photo <i>and</i> a readable estimate); degraded evidence; medium risk or ambiguity; amount above the 10 000 EUR authority limit; confidence below 0.70."],
-    ["fraud_review", "high fraud risk (score at least 0.60) or at least one <i>material</i> contradiction (amount gap above 60 %, estimate dated before the incident, incident after the declaration, damage zone or estimate zone contradicting the claim)."],
-    ["covered / automatic", "eligible, low fraud risk, consistent, evidence complete, below the authority limit. Payable amount = estimate minus deductible."],
-], [3.8, 13.2]))
-A(P("3.2 How blindness and citations are enforced", H2))
-A(bullets([
-    "<b>Blindness is structural.</b> The arbiter interface takes an <font name='DVM'>EvidenceStore</font> and nothing else. <font name='DVM'>python -m vericlaim blind-check</font> and a test that deletes every raw file reproduce the same decision.",
-    "<b>Three-level validator.</b> L1: every cited id exists in the store. L2: every cited clause was retrieved into the store as <font name='DVM'>ev-clause-*</font>. L3: assertions attached to a rationale step "
-    "(for example <font name='DVM'>ev-pdf-estimate-amount.amount_eur == 1850</font>) are true on the cited evidence.",
-    "<b>Decision invariants.</b> <i>covered</i> requires eligibility True; automatic payment is forbidden with degraded evidence and unless fraud risk is low; <i>fraud_review</i> requires high risk or a material issue; a non-automatic route requires reasons.",
-]))
+    ["Source", "Use in this work", "Status"],
+    ["Organisers' synthetic pack: 4 claims, 4 policies, contract of 5 clauses, expected results", "Functional acceptance; the contract is the retrieval corpus", "Used unchanged"],
+    ["Organisers' demonstration claim: 3 SVG photographs and a text estimate", "Demonstration; reproduces the expected evidence identifiers", "Used; policy POL-SYN-001 added (dates assumed)"],
+    ["VehiDE vehicle-damage dataset (recommended by the organisers)", "Intended for training a damage detector", "Not used: not reachable from our environment"],
+    ["Our seeded generator: development split (seed 11, n = 150) and test split (seed 2026, n = 300)", "Measurement of decisions, fraud triage, extraction and robustness", "Generated by the team"],
+], [6.6, 5.6, 3.8], caption="<b>Table 2.</b> Data sources."))
+A(P("Three caveats apply. First, the organisers' pack reuses the same photographs and estimate across claims; this explains the date "
+    "contradiction in case SYN-003 and is the reason why we did not implement a signal for files reused across claims. Second, the generated "
+    "photographs are vector drawings and the generated scans are rendered text, so the extraction results for these two modalities are close "
+    "to circular. Third, every claim, name and policy used in this work is synthetic; no personal data is processed."))
 
-# ------------------------------------------------------------------ 4 datasets
-A(P("4. Datasets and sources", H1))
+# ================================================================== 4 methods
+A(P("4. Models, Algorithms and Technologies", H1))
 A(table([
-    ["Source", "What we used it for", "Status"],
-    ["Supplied synthetic pack (<font name='DVM'>data/synthetic-dataset</font>): 4 claims, 4 policies, contract (5 clauses), expected results", "Functional acceptance tests; the contract is the retrieval corpus", "Used unchanged"],
-    ["Starter demo claim (<font name='DVM'>data/sample-claim</font>): 3 SVG photos, text estimate", "Demo; reproduces the starter's expected evidence ids", "Used; policy POL-SYN-001 added to the registry (dates assumed)"],
-    ["VehiDE (about 13 945 photos, more than 32 000 annotated damage instances; Apache-2.0 per the kit)", "Intended for a damage detector behind the <font name='DVM'>DamageDetector</font> hook", "<b>Not used</b>: unreachable from our environment"],
-    ["Our seeded synthetic generator (dev seed 11, n = 150; test seed 2026, n = 300)", "Measuring decisions, fraud triage, extraction and robustness at a size the four supplied cases cannot give", "Generated by us; not real data"],
-], [7.0, 6.0, 4.0]))
-A(P("Caveats on the data. (1) The supplied pack reuses the same three photos and one estimate across claims, which is why SYN-003's date contradiction (estimate dated a week before the incident) exists; "
-    "for this reason we did not implement a cross-claim file-reuse signal. (2) Our generated photos are SVG drawings and our generated scans are rendered text, so image and OCR extraction results are close to circular. "
-    "(3) No personal data is used anywhere; every claim, name and policy is synthetic.", SMALL))
+    ["Component", "Technique"],
+    ["Orchestration", "Static directed graph in Python; thread pool for the document and image readers"],
+    ["Data contracts", "Pydantic v2 models; JSON Schema for the evidence store (organisers) and the decision record (ours); extensions are additive"],
+    ["Text understanding", "Bilingual French/English lexicon: accent-insensitive matching, negation-aware incident typing, damage zones, day-first dates, European and US amount formats"],
+    ["Document reading", "Plain text; PDF text layer (pypdf); Tesseract OCR with word confidences for scanned images and scanned PDFs"],
+    ["Image analysis", "Vector images: damaged area relative to the vehicle outline gives a severity band, cross-checked with the image title and the declaration. Raster images: resolution, Laplacian-variance sharpness, brightness and EXIF date. Interface for a trained detector"],
+    ["Contract retrieval", "Clause-level chunks; BM25 (Robertson and Zaragoza, 2009) and TF-IDF cosine fused by reciprocal rank fusion (Cormack et al., 2009); abstention below a similarity of 0.08"],
+    ["Fraud-risk index", "Thirteen signals, each with a weight, a materiality flag and a payout-relevance flag; score = 1 - product of (1 - w) over fired signals (noisy-OR; Pearl, 1988)"],
+    ["Arbiter", "Ordered rules by default; optional language-model backend through an injected transport, subject to the same validator"],
+    ["Interfaces and tests", f"Command line, FastAPI service, single-page web demonstration; pytest suite of {N_TESTS} tests; Python 3.10 or newer"],
+], [3.6, 12.4], caption="<b>Table 3.</b> Components and techniques."))
+A(P("The thirteen signals are the following: S01, gap between the declared amount and the estimate (weights 0.08, 0.25 and 0.50 for gaps "
+    "above 10, 25 and 60 per cent, the last being material); S02, estimate dated before the incident (0.45, material); S03, incident after "
+    "the declaration (0.50, material); S04, narrative severity inconsistent with photographic severity (0.20); S05, claimed zone photographed "
+    "without damage (0.30); S06, high amount without an estimate (0.10); S07, damage zone contradicting the claim (0.30); S08, new policy and "
+    "early claim (0.20); S09, late reporting (0.10); S10, frequent claimant (0.25); S11, narrative cues such as an unwitnessed overnight "
+    "incident (0.08 to 0.16); S12, photograph dated before the incident (0.45, material); S13, estimate zone contradicting the claim (0.20)."))
 
-# ------------------------------------------------------------------ 5 models
-A(P("5. Models, algorithms and technologies", H1))
-A(table([
-    ["Component", "Technique", "Notes"],
-    ["Orchestration", "Static DAG, Python, thread pool for document and image agents", "Deterministic; stage wrapper turns crashes into error states"],
-    ["Contracts", "Pydantic v2 models; JSON Schema (<font name='DVM'>evidence-store.schema.json</font> from the kit, <font name='DVM'>decision-record.schema.json</font> ours)", "Our additions to the store are additive only"],
-    ["Text understanding", "Bilingual FR/EN lexicon: accent stripping, negation-aware incident typing (\"without a collision\"), zone parsing (door, fender, bumper...), day-first dates, EU/US amounts", "No model; unknown stays unknown"],
-    ["Document reading", "Text files; <font name='DVM'>pypdf</font> text layer; Tesseract OCR (word confidences) for scans and scanned PDFs", "Distinguishes low_quality (unreadable) from extraction_failed (no total)"],
-    ["Image analysis", "SVG: overlay area / vehicle bounding box gives severity bands, cross-checked with title and description. Raster: resolution, Laplacian-variance sharpness, brightness, EXIF date. Pluggable detector interface", "No detector bundled; raster photos are \"unassessed\""],
-    ["Contract retrieval", "Clause-aware chunking; hand-written BM25 and TF-IDF cosine fused with Reciprocal Rank Fusion (Cormack et al., SIGIR 2009; BM25: Robertson and Zaragoza, 2009); abstention below cosine 0.08", "No embedding model, no download"],
-    ["Fraud scoring", "13 signals, each with a weight, a <i>material</i> flag and a <i>payout-related</i> flag; score = 1 - product(1 - w) (noisy-OR, Pearl 1988)", "Weights are expert priors, not fitted"],
-    ["Arbiter", "Ordered rules (default); optional LLM backend through an injected transport (LiteLLM adapter included)", "LLM path tested with scripted fakes only"],
-    ["Evaluation", "Seeded generator, perturbation suite, ablations, baselines, retrieval benchmark, independent citation check", "section 7"],
-    ["Serving and tests", "FastAPI and a single-page UI; pytest (%d tests); Python 3.11 and 3.13" % N_TESTS, "Runs offline"],
-], [3.0, 9.4, 4.6]))
-A(P("<b>The 13 signals.</b> S01 declared amount vs estimate (weights 0.08 / 0.25 / 0.50 for gaps above 10 / 25 / 60 %, the last material); S02 estimate dated before the incident (0.45, material); S03 incident after the declaration (0.50, material); "
-    "S04 narrative severity vs photo severity (0.20); S05 claimed zone photographed without damage (0.30); S06 high amount with no estimate (0.10); S07 damage zone contradicts the claim (0.30); S08 new policy and early claim (0.20); "
-    "S09 late reporting (0.10); S10 frequent claimant (0.25); S11 soft narrative cues such as \"overnight\" (0.08 to 0.16); S12 photo EXIF date before the incident (0.45, material); S13 estimate zone contradicts the claim (0.20)."))
+# ================================================================== 5 modifications
+A(P("5. Modifications to the Starter Kit", H1))
+A(P(f"The starter kit provided the brief, the data, the evidence-store contract and documentation, but no code. We added the {code('vericlaim')} "
+    "package (orchestrator, eight reading and analysis components, rule-based and language-model arbiters, validator, letter template, "
+    "command line, API, web demonstration and evaluation harness). The evidence-store schema was kept unchanged; our additional fields "
+    "(errors, detailed fraud signals and consistency issues) are additive, and a decision-record schema was added. A policy record "
+    "(POL-SYN-001) referenced by the demonstration claim but absent from the starter policies was added with assumed effective dates. "
+    "Ingestion accepts both the nested demonstration layout and the flat dataset layout. We also added the test suite, the evaluation "
+    "protocol, the scripts that produce the figures and this report, and a walkthrough notebook. The original README is preserved below our "
+    "documentation, and generated data are excluded from version control because they are regenerated from fixed seeds."))
 
-# ------------------------------------------------------------------ 6 modifications
-A(P("6. Modifications to the starter", H1))
-A(table([
-    ["Area", "Change"],
-    ["New package <font name='DVM'>vericlaim/</font>", "Orchestrator, eight specialist agents, rule arbiter and LLM arbiter, validator, letter template, CLI, FastAPI app and web UI, evaluation harness. The starter shipped data, contracts and documentation but no code."],
-    ["<font name='DVM'>contracts/</font>", "Kept <font name='DVM'>evidence-store.schema.json</font> unchanged; extensions (<font name='DVM'>errors</font>, <font name='DVM'>fraud.hits</font>, <font name='DVM'>consistency.issues</font>) are additive. Added <font name='DVM'>decision-record.schema.json</font>."],
-    ["<font name='DVM'>data/vericlaim/</font>", "<font name='DVM'>policies-extra.json</font> registers POL-SYN-001, referenced by the starter demo claim but absent from the starter's policy file. Its dates (2026-01-01 to 2026-12-31) are our assumption."],
-    ["Ingestion", "Accepts both the nested demo format and the flat dataset format; a scanned estimate saved as an image is read as a document, not as a damage photo."],
-    ["<font name='DVM'>tests/</font>, <font name='DVM'>scripts/</font>, <font name='DVM'>docs/</font>, <font name='DVM'>results/</font>, <font name='DVM'>report/</font>", "pytest suite, figure / results / report builders, evaluation protocol, example decision and per-case outputs, this report."],
-    ["<font name='DVM'>README.md</font>, <font name='DVM'>.gitignore</font>", "Our install / run / results section prepended to the original README (kept intact below it); generated data is git-ignored (seeded, regenerated by <font name='DVM'>python -m vericlaim eval --regenerate</font>)."],
-], [4.6, 12.4]))
+# ================================================================== 6 protocol
+A(P("6. Test Cases and Experimental Protocol", H1))
+A(P(f"<b>Functional tests.</b> The four supplied claims and the demonstration claim are processed end to end and compared with the "
+    f"organisers' expected results (decision, route, fraud risk and required clauses). The automated suite of {N_TESTS} tests additionally "
+    f"covers the schemas, each level of the validator, the blindness of the arbiter, the language-model backend with scripted responses "
+    f"(valid answer, invented citation corrected after feedback, persistent invalid output rejected, invariant violation overruled), the "
+    f"parsers, contract retrieval, the readers and the HTTP API, including an attempted path traversal on upload."))
+A(P(f"<b>Statistical evaluation.</b> Four reference cases cannot support a statistical evaluation, and the recommended image dataset was not "
+    f"reachable. We therefore wrote a seeded generator that draws claims from thirteen latent scenarios: clean collision, missing estimate, "
+    f"missing or non-damaging photograph, mechanical failure, incident outside the policy period, absence of collision cover, perils not "
+    f"covered by the contract, and five fraud patterns. Labels derive from the scenario and not from the system's thresholds, and the noise "
+    f"overlaps by design: honest claimants sometimes declare amounts 10 to 60 per cent away from the estimate, and subtle fraud sometimes "
+    f"leaves only a weak trace. Claims are written as real files (text, PDF and noisy scanned estimates; vector and raster photographs). The "
+    f"development split (n = {D['n']}) was used for debugging and for a threshold sensitivity analysis. The test split (n = {T['n']}) was "
+    f"generated, the code was frozen and the evaluation was run once. After that run no pipeline code was changed; a read-only supplementary "
+    f"check was added and one metric definition was corrected, as disclosed in Section 12."))
+A(P("<b>Robustness, baselines and ablation.</b> Thirteen perturbations were applied to twenty clean claims each: removal of the estimate or "
+    "the photographs, corrupted or empty estimate, estimate without a total, incident before the policy start, incident after the estimate "
+    "date, missing declared file, unknown policy, malformed date, unsupported attachment, raster photograph with no detector, and blurred raster "
+    "photograph. Each case must reach the safe route, raise the expected error state and not crash. We compare the full pipeline with three "
+    "baselines (always automatic; rules without fraud signals; the amount-gap rule alone) and remove each fraud signal in turn. We also "
+    f"measure retrieval on {ret['n_queries']} paraphrased queries and {ret['n_out_of_contract']} out-of-contract perils, extraction exact "
+    "match, citation support by an independent check, latency, and an estimate of cost."))
 
-# ------------------------------------------------------------------ 7 protocol
-A(P("7. Test cases and experimental protocol", H1))
-A(P(f"<b>Functional tests.</b> The four supplied claims and the starter demo claim are run end to end and compared with <font name='DVM'>expected-results.json</font> "
-    f"(decision, route, fraud risk, required clauses). Beyond them, {N_TESTS} automated tests cover the schemas, each validator level, the blind arbiter, the LLM backend with scripted fake transports "
-    "(valid answer, hallucinated citation then retry with feedback, persistent garbage rejected, an \"approve\" that violates an invariant overruled), the parsers, retrieval, the agents and the HTTP API (including an upload path-traversal attempt)."))
-A(P(f"<b>Statistical evaluation.</b> A seeded generator draws claims from 13 latent scenarios (clean collision, missing estimate, missing or non-damaging photo, mechanical failure, outside period, no collision cover, "
-    f"perils the contract does not cover, and five fraud patterns). Labels come from the scenario, not from our thresholds, and noise overlaps on purpose (honest claimants sometimes declare amounts 10 to 60 % off; "
-    f"subtle fraud sometimes leaves a weak trace). Claims are written as real files: text, PDF and scanned estimates (with noise), SVG and raster photos. <b>Dev</b> (seed 11, n = {D['n']}) was used for debugging "
-    f"and for a threshold sensitivity grid; <b>test</b> (seed 2026, n = {T['n']}) was generated, the code was frozen and the evaluation run once. After the run we changed no pipeline code; we added a "
-    f"read-only supplementary check and corrected one metric definition (section 12). Full protocol: <font name='DVM'>docs/EVALUATION_PROTOCOL.md</font>."))
-A(P("<b>Robustness suite.</b> 13 perturbations of clean claims, 20 each: drop the estimate, drop the photos, corrupt the estimate (random bytes), empty estimate, estimate without total, incident before the "
-    "policy start, incident after the estimate date, declared file missing, unknown policy, malformed date, unsupported attachment (audio), raster photo with no detector, blurred raster photo. "
-    "Required: the safe route, the expected error state, no crash."))
-A(P(f"<b>Baselines and ablations.</b> Always automatic; rules only (all 13 fraud signals off); amount-gap rule only (S01); leave-one-signal-out for S01 to S13. "
-    f"<b>Other measurements.</b> Retrieval benchmark ({ret['n_queries']} paraphrased queries, {ret['n_out_of_contract']} out-of-contract perils), extraction exact match, an independent citation re-check, latency and a cost estimate."))
-
-# ------------------------------------------------------------------ 8 results
-A(P("8. Results and metrics", H1))
-rows = [["Metric", f"Test (n = {T['n']})", f"Dev (n = {D['n']})"]]
-for n, k in [("Decision accuracy", "decision_accuracy"), ("Route accuracy (equals joint accuracy)", "route_accuracy"), ("Automation rate", "automation_rate"),
-             ("Human-review rate", "human_review_rate"), ("Fraud-review rate", "fraud_review_rate"), ("Precision of automatic decisions", "auto_precision"),
-             ("Required-clause recall", "required_clause_recall"), ("Eligible amount exact match", "amount_exact_match"), ("Citations that exist", "citation_exist_rate")]:
-    rows.append([n, pct(T[k]), pct(D[k])])
+# ================================================================== 7 results
+A(P("7. Results", H1))
+rows = [["Metric", f"Test (n = {T['n']})", f"Development (n = {D['n']})"]]
+for n_, k in [("Decision accuracy", "decision_accuracy"), ("Route accuracy", "route_accuracy"), ("Automation rate", "automation_rate"),
+              ("Human-review rate", "human_review_rate"), ("Fraud-review rate", "fraud_review_rate"),
+              ("Precision of automatic decisions", "auto_precision"), ("Recall of required clauses", "required_clause_recall"),
+              ("Exact match of the payable amount", "amount_exact_match"), ("Citations that exist", "citation_exist_rate")]:
+    rows.append([n_, pct(T[k]), pct(D[k])])
 rows += [["False automatic approvals", str(T["false_auto_accept"]), str(D["false_auto_accept"])],
          ["Missed reviews", str(T["missed_review"]), str(D["missed_review"])],
-         ["Unnecessary reviews (clean claim escalated)", f"{T['unnecessary_review']} of {sum(1 for x in PRED if x['label_route'] == 'automatic')}", f"{D['unnecessary_review']} of {sum(1 for x in DEVP if x['label_route'] == 'automatic')}"],
-         ["Fraud AUC", f"{T['fraud_auc']:.3f}", f"{D['fraud_auc']:.3f}"]]
-A(table(rows, [8.0, 4.5, 4.5], zebra=True))
-A(P("Required-clause recall is below 100 % only on the fraud claims that went to human review: C-04 (fraud review) is not cited when a claim is not sent to fraud review.", SMALL))
-A(fig("fig_route_confusion.png", 8.0, f"Figure 2. Route confusion on the test split. No claim needing review was approved automatically; the {rc['fraud_review']['human_review']} fraud cases below the diagonal were sent to human review rather than fraud review."))
-A(fig("fig_scenario_accuracy.png", 11.5, "Figure 3. Accuracy by scenario (test). Blue marks scenarios below 100 %: three fraud patterns that need more than one weak signal, and clean collisions whose declared amount is far from the estimate."))
-A(P("8.1 Against baselines and by signal", H2))
-A(fig("fig_baselines.png", 16.0, f"Figure 4. Full pipeline against simple baselines (test). Rules without fraud signals approve {base['no_fraud_signals']['false_auto_accept']} claims wrongly; the amount rule alone approves {base['amount_rule_only']['false_auto_accept']}."))
-silent = [k for k in abl if dloss(k) == (0, 0)]
-A(P(f"The leave-one-signal-out ablation (Figure 5) shows where the value is. Removing S02 (estimate dated before the loss) costs {dloss('S02')[0]:.1f} points of route accuracy and adds {dloss('S02')[1]} false approvals; "
-    f"removing S01 (amount gap) costs {dloss('S01')[0]:.1f} points and adds {dloss('S01')[1]}; removing S12 (photo date) costs {dloss('S12')[0]:.1f} points. "
-    f"Removing S07 adds {dloss('S07')[1]} false approvals without changing accuracy. {len(silent)} signals ({', '.join(silent)}) change nothing on this test set when removed individually: either they are redundant with others "
-    f"or our generator rarely exercises them alone. We keep them because they cost nothing and cover patterns the generator does not stress, but this is an untested judgement."))
-A(fig("fig_ablation.png", 16.0, "Figure 5. Leave-one-signal-out ablation (test). Blue = at least 0.5 points of accuracy lost, or more than 5 extra false approvals."))
+         ["Unnecessary reviews (clean claim escalated)", f"{T['unnecessary_review']} of {n_auto_ok}",
+          f"{D['unnecessary_review']} of {sum(1 for x in DEVP if x['label_route'] == 'automatic')}"],
+         ["Area under the ROC curve of the fraud index", f"{T['fraud_auc']:.3f}", f"{D['fraud_auc']:.3f}"]]
+A(table(rows, [8.0, 4.0, 4.0], caption="<b>Table 4.</b> Main results."))
+A(P("The recall of required clauses is below one only for fraud claims routed to human review rather than fraud review: clause C-04, which "
+    "governs fraud referral, is not cited when the claim is not referred."))
+A(fig("fig_route_confusion.png", 8.5, f"Route confusion on the test split. No claim requiring review was approved automatically. The "
+      f"{rc['fraud_review']['human_review']} fraud claims below the diagonal were sent to human review rather than to fraud review."))
+A(fig("fig_scenario_accuracy.png", 13.5, "Accuracy by scenario on the test split. Highlighted bars mark scenarios below 100 per cent: three fraud "
+      "patterns that require more than one weak signal, and clean collisions whose declared amount differs markedly from the estimate."))
+A(P(f"Figure 4 compares the full pipeline with the baselines. Rules without fraud signals approve "
+    f"{base['no_fraud_signals']['false_auto_accept']} claims in error and the amount-gap rule alone approves "
+    f"{base['amount_rule_only']['false_auto_accept']}, against none for the full pipeline. The ablation (Figure 5) locates the contribution "
+    f"of individual signals. Removing S02 (estimate dated before the loss) costs {dloss('S02')[0]:.1f} points of route accuracy and adds "
+    f"{dloss('S02')[1]} false approvals; removing S01 (amount gap) costs {dloss('S01')[0]:.1f} points and adds {dloss('S01')[1]}; removing "
+    f"S12 (photograph dated before the loss) costs {dloss('S12')[0]:.1f} points. Removing S07 adds {dloss('S07')[1]} false approvals without "
+    f"changing accuracy. {len(silent_sigs)} signals ({', '.join(silent_sigs)}) have no individual effect on this test set, either because they "
+    f"are redundant with other signals or because the generator rarely exercises them in isolation. We retain them because they cover "
+    f"patterns the generator does not stress, but this judgement is not supported by the present data."))
+A(fig("fig_baselines.png", 16.0, "Full pipeline compared with simple baselines on the test split."))
+A(fig("fig_ablation.png", 16.0, "Leave-one-signal-out ablation on the test split. Highlighted bars mark a loss of at least 0.5 points of route "
+      "accuracy or more than five additional false approvals."))
 
-# ------------------------------------------------------------------ 9 examples
-A(P("9. Examples: correct predictions, errors and false positives", H1))
-A(P("9.1 Correct predictions: the supplied cases", H2))
-rows = [["Case", "Input", "Result", "Why (system's own explanation, citations in brackets)"]]
-desc = {"CLM-SYN-001": "collision, estimate 1850 EUR, photo shows damage",
-        "CLM-SYN-002": "declared 4200 EUR, photo shows no damage, estimate missing",
-        "CLM-SYN-003": "declared 9800 EUR, estimate 1850 EUR dated before the incident, \"alleged overnight incident\"",
-        "CLM-SYN-004": "engine failure without collision, estimate present"}
+# ================================================================== 8 examples
+A(P("8. Analysis of Individual Cases", H1))
+A(P("8.1 Correct predictions on the reference cases", H2))
+desc = {"CLM-SYN-001": "Collision; estimate of 1,850 EUR; photograph shows damage",
+        "CLM-SYN-002": "Declared 4,200 EUR; photograph shows no damage; estimate missing",
+        "CLM-SYN-003": "Declared 9,800 EUR; estimate of 1,850 EUR dated before the incident",
+        "CLM-SYN-004": "Engine failure without collision; estimate present"}
+rows = [["Case", "Input", "Outcome", "Explanation produced by the system"]]
 for c in ("CLM-SYN-001", "CLM-SYN-002", "CLM-SYN-003", "CLM-SYN-004"):
     r = official[c]
-    res = f"<b>{r['decision']}</b> / {r['route']}<br/>fraud score {r['fraud_score']:.2f}, risk {r['fraud_risk']}<br/>confidence {r['confidence']:.2f}" + (f"<br/>payable {r['eligible_amount_eur']:.0f} EUR" if r["decision"] == "covered" else "")
+    res = (f"{r['decision']} / {r['route']}<br/>index {r['fraud_score']:.2f} ({r['fraud_risk']})<br/>confidence {r['confidence']:.2f}"
+           + (f"<br/>payable {r['eligible_amount_eur']:,.0f} EUR" if r["decision"] == "covered" else ""))
     rows.append([c, esc(desc[c]), res, esc(r["explanation"])])
-A(table(rows, [2.1, 3.6, 3.3, 8.0]))
-A(P(f"Two points worth seeing. SYN-002 has a fraud score of {official['CLM-SYN-002']['fraud_score']:.2f} but a risk level of <i>unknown</i>: with the estimate missing the evidence is insufficient, so the system refuses to call it low or high and sends it to a human; "
-    "the letter states that missing evidence does not prove fraud. SYN-003 is not accused: the explanation ends with \"a reason for verification, not proof of fraud\", and the draft letter asks for additional verification.", SMALL))
-A(P("Degraded cases are reproducible in the web UI (\"degrade the file\") and in the suite: for example, removing the estimate from the demo claim turns an automatic approval into a human review citing C-03; a random-byte estimate gives <i>low_quality</i> and human review.", SMALL))
+A(table(rows, [2.6, 3.5, 3.3, 6.6], caption="<b>Table 5.</b> Outcomes on the four reference cases."))
+A(P(f"Two outcomes deserve comment. Case SYN-002 has a fraud index of {official['CLM-SYN-002']['fraud_score']:.2f} but a risk level of "
+    f"<i>unknown</i>: because the estimate is missing, the evidence is insufficient and the system declines to classify the risk as low or "
+    f"high; the claim is sent to a handler and the draft letter states that missing evidence is not evidence of fraud. Case SYN-003 is "
+    f"referred for verification without accusation: its explanation characterises the contradictions as grounds for verification, not as "
+    f"proof of fraud. Degraded variants are reproducible in the web demonstration and in the robustness suite; for example, removing the "
+    f"estimate from the demonstration claim turns an automatic approval into a human review citing clause C-03."))
 
-A(P("9.2 Errors", H2))
-A(P(f"The test split has {T['n'] - round(T['route_accuracy'] * T['n'])} wrong routes. All fall into two groups; none is an unsafe automatic approval."))
-miss_grp = {}
+A(P("8.2 Errors", H2))
+miss_grp: dict = {}
 for x in missed:
     miss_grp.setdefault(x["scenario"], []).append(x)
-ex = {sc: min(v, key=lambda y: y["claim_id"]) for sc, v in miss_grp.items()}
-rows = [["Group", "Count", "Example", "What happened"]]
-labels = {"fraud_amount": "Seeded fraud: declared amount 25 to 60 % above the estimate (below the 60 % material threshold)", "fraud_zone_mismatch": "Seeded fraud: damage or estimate on a different side than declared",
+labels = {"fraud_amount": "Seeded fraud: declared amount 25 to 60 per cent above the estimate",
+          "fraud_zone_mismatch": "Seeded fraud: damage or estimate on a side other than the one declared",
           "fraud_composite": "Seeded fraud: several weak signals (new policy, late report, history)"}
+rows = [["Group", "n", "Example (difficulty, index, signals)"]]
 for sc in ("fraud_amount", "fraud_zone_mismatch", "fraud_composite"):
-    x = ex[sc]
-    rows.append([labels[sc], str(len(miss_grp[sc])), f"{x['claim_id']} ({x['difficulty']}), score {x['fraud_score']:.2f}, signals {', '.join(x['signals'])}",
-                 esc(next((r for r in x["review_reasons"] if r.startswith("ambiguity")), x["review_reasons"][0])[:170])])
+    if sc in miss_grp:
+        x = min(miss_grp[sc], key=lambda y: y["claim_id"])
+        rows.append([labels[sc], str(len(miss_grp[sc])), f"{x['claim_id']} ({x['difficulty']}), {x['fraud_score']:.2f}, {', '.join(x['signals'])}"])
 o = min(over, key=lambda y: y["claim_id"])
-rows.append(["Clean claim escalated (false alarm)", str(len(over)), f"{o['claim_id']} (hard), score {o['fraud_score']:.2f}, signals {', '.join(o['signals'])}", esc(next(r for r in o["review_reasons"] if r.startswith("ambiguity"))[:170])])
-A(table(rows, [4.2, 1.3, 5.2, 6.3]))
-A(bullets([
-    f"<b>Under-escalation ({len(missed)} claims).</b> The label says <i>fraud review</i>; the system fires one or two weak signals, stays below the high-risk threshold and below the material-contradiction rule, and asks for <i>human review</i> with the signals listed. "
-    f"Easy fraud is caught {caught_easy} times out of {len(easy_f)} ({pct(caught_easy / len(easy_f), 0)}); hard fraud {caught_hard} out of {len(hard_f)} ({pct(caught_hard / len(hard_f), 0)}). This is the weakness to work on first. It is also the safe direction: nothing is paid and a human sees the claim with the signals.",
-    f"<b>Over-escalation ({len(over)} claims).</b> Honest claimants whose declared amount differs from the estimate by more than 25 % are not auto-approved. We chose to treat a 25 to 60 % gap as <i>ambiguous</i>, not clean. "
-    f"The cost is {len(over)} avoidable reviews out of {n_auto_lab} automatable claims.",
-]))
-A(P("9.3 False positives", H2))
-A(P(f"On the test split no claim without seeded fraud was sent to <i>fraud review</i> (strict false positives: {fs['fp']}). On the dev split there were {len(dev_fp)}: "
-    + "; ".join(f"{x['claim_id']} (clean collision, hard, score {x['fraud_score']:.2f}, signals {', '.join(x['signals'])})" for x in dev_fp)
-    + ". All three are honest claims whose repair estimate is dated shortly before the incident (S02, a material signal): the generator makes this happen when a repair shop quotes the day before the declared loss, "
-    "and the system treats the contradiction as grounds for verification. A real deployment would see this kind of false positive; the letter wording (\"additional verification\") is written for that case."))
-A(P(f"If \"flagged\" means any non-automatic route, {fa['fp']} non-fraud claims are flagged (precision {fa['precision']:.2f}, recall {fa['recall']:.2f}). Most are claims that legitimately need a human because a document is missing or the contract is silent; they are not false alarms."))
+rows.append(["Clean claim escalated (false alarm)", str(len(over)), f"{o['claim_id']} ({o['difficulty']}), {o['fraud_score']:.2f}, {', '.join(o['signals'])}"])
+A(table(rows, [7.4, 1.2, 7.4], caption=f"<b>Table 6.</b> The {n_wrong_routes} routing errors on the test split, by group."))
+A(P(f"All routing errors fall into two groups, and none is an unsafe automatic approval. The larger group is under-escalation: "
+    f"{len(missed)} seeded fraud claims fire one or two weak signals, remain below both the high-risk threshold and the "
+    f"material-contradiction rule, and are therefore sent to human review with their signals listed instead of to fraud review. Easy fraud "
+    f"reaches fraud review in {caught_easy} of {len(easy_f)} cases ({pct(caught_easy / len(easy_f), 0)}), hard fraud in {caught_hard} of "
+    f"{len(hard_f)} ({pct(caught_hard / len(hard_f), 0)}). This is the principal weakness of the system, although it errs in the safe "
+    f"direction: no payment is made and a handler examines the claim. The smaller group is over-escalation: {len(over)} honest claims whose "
+    f"declared amount differs from the estimate by more than 25 per cent are not approved automatically, because we treat such a gap as "
+    f"ambiguous. The cost is {len(over)} avoidable reviews among {n_auto_lab} claims that could have been automated."))
+A(P("8.3 False positives", H2))
+A(P(f"On the test split, no claim without seeded fraud was referred to fraud review ({fs['fp']} strict false positives). On the development "
+    f"split there were {len(dev_fp)}: "
+    + "; ".join(f"{x['claim_id']} (clean collision, index {x['fraud_score']:.2f}, signals {', '.join(x['signals'])})" for x in dev_fp)
+    + ". In all three, the repair estimate is dated shortly before the declared incident, which the generator produces when a garage quotes on "
+      "the day preceding the loss; the system treats the contradiction as material. Such false positives are to be expected in practice, "
+      f"which is why the referral letter requests verification rather than alleging fraud. If any non-automatic route is counted as a flag, "
+      f"{fa['fp']} non-fraud claims are flagged (precision {fa['precision']:.2f}, recall {fa['recall']:.2f}); most of them legitimately require "
+      f"a handler because a document is missing or the contract is silent."))
 
-# ------------------------------------------------------------------ 10 fraud
-A(P("10. Fraud-detection performance", H1))
+# ================================================================== 9 fraud
+A(P("9. Fraud-Detection Performance", H1))
 A(table([
-    ["Measure (test)", "Value"],
+    ["Measure (test split)", "Value"],
     ["Seeded fraud claims / non-fraud claims", f"{n_fraud} / {T['n'] - n_fraud}"],
-    ["Strict: positive = routed to fraud review. Precision, recall, F1", f"{fs['precision']:.2f}, {fs['recall']:.2f}, {fs['f1']:.2f}  (TP {fs['tp']}, FP {fs['fp']}, FN {fs['fn']}, TN {fs['tn']})"],
-    ["Lenient: positive = any non-automatic route. Precision, recall", f"{fa['precision']:.2f}, {fa['recall']:.2f}"],
-    ["AUC of the score against the seeded label", f"{T['fraud_auc']:.3f}  (dev {D['fraud_auc']:.3f}; amount-rule-only baseline {base['amount_rule_only']['fraud_auc']:.3f})"],
-    ["Mean score: non-fraud / fraud; 95th percentile of non-fraud", f"{T['score_stats']['legit_mean']:.2f} / {T['score_stats']['fraud_mean']:.2f}; {T['score_stats']['legit_p95']:.2f}"],
-    ["Fraud caught as fraud review: easy / hard", f"{caught_easy} of {len(easy_f)} / {caught_hard} of {len(hard_f)}"],
-    ["Missed fraud with no signal fired / not seen by a human", "0 / 0"],
-], [8.6, 8.4]))
-A(Spacer(1, 4))
-A(fig("fig_fraud_scores.png", 11.0, "Figure 6. Score distribution (test). Non-fraud claims concentrate below the 0.30 medium threshold; seeded fraud spreads between 0.25 and 0.80, overlapping the medium band."))
-A(P(f"The score separates well (AUC {T['fraud_auc']:.2f}) but the <i>routing</i> to fraud review is conservative: precision {fs['precision']:.2f}, recall {fs['recall']:.2f}. The high-risk threshold (0.60) is almost inert in practice, because material contradictions escalate on their own; "
-    f"on dev, moving it from 0.5 to 0.8 changed nothing (Figure 7). The medium threshold matters: 0.20 loses {100 * (g_def['joint_accuracy'] - g_lo['joint_accuracy']):.1f} points of route accuracy against 0.30 (more reviews), and 0.40 admitted {g_hi['false_auto_accept']} false approval. "
-    f"The defaults were set by design before the grid was run; the grid only shows they sit on a plateau (0.30 to 0.35), at the edge of the unsafe side."))
-A(fig("fig_threshold_grid.png", 9.0, "Figure 7. Dev-split sensitivity of route accuracy to the two risk thresholds."))
-A(P("<b>What the score is and is not.</b> It is a prioritisation index for reviewers, built so each contribution can be read: the record lists every fired signal with its weight, the sentence that justifies it and the evidence ids. "
-    "It is not calibrated (the weights are priors; 0.5 does not mean a 50 % chance of fraud), it has no cross-claim or network information, and it was never evaluated on real fraud."))
+    ["Strict (positive = fraud review): precision, recall, F1", f"{fs['precision']:.2f}, {fs['recall']:.2f}, {fs['f1']:.2f} (TP {fs['tp']}, FP {fs['fp']}, FN {fs['fn']}, TN {fs['tn']})"],
+    ["Lenient (positive = any non-automatic route): precision, recall", f"{fa['precision']:.2f}, {fa['recall']:.2f}"],
+    ["Area under the ROC curve", f"{T['fraud_auc']:.3f} (development {D['fraud_auc']:.3f}; amount-rule baseline {base['amount_rule_only']['fraud_auc']:.3f})"],
+    ["Mean index, non-fraud / fraud; 95th percentile, non-fraud", f"{T['score_stats']['legit_mean']:.2f} / {T['score_stats']['fraud_mean']:.2f}; {T['score_stats']['legit_p95']:.2f}"],
+    ["Fraud referred to fraud review: easy / hard", f"{caught_easy} of {len(easy_f)} / {caught_hard} of {len(hard_f)}"],
+    ["Missed fraud with no signal fired / not seen by a handler", "0 / 0"],
+], [8.5, 7.5], caption="<b>Table 7.</b> Fraud-detection performance."))
+A(fig("fig_fraud_scores.png", 13.0, "Distribution of the fraud index on the test split. Non-fraud claims concentrate below the medium threshold "
+      "of 0.30; seeded fraud spreads between 0.25 and 0.80 and overlaps the medium band."))
+A(P(f"The index separates the classes well (AUC {T['fraud_auc']:.2f}), but referral to fraud review is conservative, with a precision of "
+    f"{fs['precision']:.2f} and a recall of {fs['recall']:.2f}. The high-risk threshold is nearly inactive in practice, because material "
+    f"contradictions escalate on their own: on the development split, moving it from 0.5 to 0.8 changed nothing (Figure 8). The medium "
+    f"threshold matters more: lowering it to 0.20 costs {100 * (g_def['joint_accuracy'] - g_lo['joint_accuracy']):.1f} points of route "
+    f"accuracy through additional reviews, and raising it to 0.40 admitted {g_hi['false_auto_accept']} false approval. The default values were "
+    f"fixed by design before the analysis, which shows only that they lie on a plateau close to the unsafe side."))
+A(fig("fig_threshold_grid.png", 10.0, "Sensitivity of route accuracy to the two risk thresholds on the development split."))
+A(P("The index is a prioritisation aid for handlers, built so that each contribution can be read: the decision record lists every fired signal "
+    "with its weight, its justification and its evidence identifiers. It is not calibrated, since the weights are expert priors and a value "
+    "of 0.5 does not denote a 50 per cent probability of fraud; it uses no cross-claim or network information; and it has not been evaluated "
+    "on real fraud."))
 
-# ------------------------------------------------------------------ 11 decision accuracy / human review
-A(P("11. Decision accuracy and human-review rate", H1))
-A(P(f"<b>Decisions.</b> {pct(T['decision_accuracy'])} of decisions match the label: {T['decision_confusion']['covered']['covered']} covered and {T['decision_confusion']['not_covered']['not_covered']} not covered correct, "
-    f"{T['decision_confusion']['undetermined']['undetermined']} undetermined correct, and {T['decision_confusion']['covered']['undetermined']} covered claims left undetermined (the 4 over-escalations). No covered or not-covered decision is wrong."))
-A(P(f"<b>Workload.</b> {pct(T['automation_rate'])} of claims are decided automatically, {pct(T['human_review_rate'])} go to human review and {pct(T['fraud_review_rate'])} to fraud review, so about {n_review} of {T['n']} claims need a person. "
-    f"Of the {n_rev_lab} claims that needed review by label, {n_rev_lab - T['missed_review']} were routed to a person ({T['missed_review']} missed). "
-    f"The automated share is mostly set by the generator's mix ({100 * auto_share[0]:.0f} % clean collisions plus {100 * auto_share[1]:.0f} % clear exclusions); on real data it would be different and should be re-measured."))
-A(P(f"<b>Precision of automatic decisions</b> is {pct(T['auto_precision'], 0)}: every claim the system settles alone (approval or decline) is settled as labelled. The price is {T['unnecessary_review']} avoidable reviews. "
-    f"We prefer this trade (a missed review is costly and silent; an avoidable review is cheap and visible), but it is a design choice, and the threshold of acceptable false approvals is a business decision we cannot make."))
-A(P("<b>Robustness.</b>", BODY))
+# ================================================================== 10 decision accuracy / workload
+A(P("10. Decision Accuracy, Human-Review Workload and Robustness", H1))
+dc = T["decision_confusion"]
+A(P(f"Decisions match the label in {pct(T['decision_accuracy'])} of cases: {dc['covered']['covered']} covered and "
+    f"{dc['not_covered']['not_covered']} not-covered decisions are correct, {dc['undetermined']['undetermined']} undetermined decisions are "
+    f"correct, and {dc['covered']['undetermined']} covered claims are left undetermined (the over-escalations of Section 8.2). No covered or "
+    f"not-covered decision is wrong. {pct(T['automation_rate'])} of claims are settled automatically, {pct(T['human_review_rate'])} are sent "
+    f"to human review and {pct(T['fraud_review_rate'])} to fraud review, so that about {n_review} of {T['n']} claims require a person. All "
+    f"{n_rev_lab} claims that required review according to their label were routed to a person. The automated share is largely determined by "
+    f"the generator's mix ({100 * auto_share[0]:.0f} per cent clean collisions and {100 * auto_share[1]:.0f} per cent clear exclusions) and "
+    f"would need to be re-measured on real data."))
+A(P(f"Every claim that the system settles alone, whether approved or declined, is settled as labelled (precision of automatic decisions "
+    f"{pct(T['auto_precision'], 0)}). The price is {T['unnecessary_review']} avoidable reviews. We consider this trade-off appropriate, "
+    f"because a missed review is costly and silent whereas an avoidable review is inexpensive and visible; the acceptable rate of false "
+    f"approvals is nevertheless a business decision that lies outside the scope of this work."))
 rows = [["Perturbation", "Required behaviour", "Met"]]
 for k, v in rb["per_perturbation"].items():
-    rows.append([k.replace("_", " ") + ": " + esc(v["description"]), v["expected_route"] + (f" + {v['expected_error_state']}" if v["expected_error_state"] else ""), f"{v['all_ok']}/{v['n']}"])
-A(table(rows, [9.0, 5.8, 2.2], zebra=True))
-A(P(f"{rb['n']} perturbed claims: {rb['crashes']} crashes, {rb['unsafe_automatic_payments']} unsafe automatic payments. Retrieval over the five contract clauses (lexical only) gets Recall@1 {pct(ret['recall_at_1'], 0)} and MRR {ret['mrr']:.2f} on paraphrased queries, "
-    f"and abstains on {pct(ret['abstention_rate_out_of_contract'], 0)} of {ret['n_out_of_contract']} out-of-contract perils; the paraphrase misses do not reach decisions because eligibility is rule-based.", SMALL))
+    rows.append([esc(v["description"][:1].upper() + v["description"][1:]),
+                 v["expected_route"].replace("_", " ") + (f", {v['expected_error_state']}" if v["expected_error_state"] else ""),
+                 f"{v['all_ok']}/{v['n']}"])
+A(table(rows, [9.0, 5.4, 1.6], caption=f"<b>Table 8.</b> Robustness suite: {rb['n']} perturbed claims, {rb['crashes']} crashes, "
+        f"{rb['unsafe_automatic_payments']} unsafe automatic payments."))
+A(P(f"Contract retrieval, which is lexical, attains a recall at rank one of {pct(ret['recall_at_1'], 0)} and a mean reciprocal rank of "
+    f"{ret['mrr']:.2f} on paraphrased queries, and abstains on {pct(ret['abstention_rate_out_of_contract'], 0)} of the "
+    f"{ret['n_out_of_contract']} out-of-contract perils. Retrieval misses do not affect decisions, because eligibility is determined by rules."))
 
-# ------------------------------------------------------------------ 12 time cost limits
-A(P("12. Processing time, estimated cost and limitations", H1))
+# ================================================================== 11 time, cost
+A(P("11. Processing Time and Cost", H1))
 A(table([
-    ["Item", "Measured or estimated"],
-    ["Latency per claim, test split (cold run, 2 CPUs, no network)", f"mean {lat['mean']:.1f} ms, median {lat['median']:.1f} ms, p95 {lat['p95']:.0f} ms, max {lat['max']:.0f} ms. OCR of scans dominates (document agent: {doc_mean:.0f} ms mean, {doc_p95:.0f} ms p95)."],
-    ["Throughput", f"about {1000 / lat['mean']:.0f} claims per second per process on this hardware (synthetic claims are small)"],
-    ["API cost per claim, default pipeline", "0: no LLM and no external service"],
-    ["API cost per claim, optional LLM arbiter (estimate)", f"about {cost['est_input_tokens']} input and {cost['est_output_tokens']} output tokens, ${cost['est_llm_arbiter_cost_usd_per_claim']:.4f} at placeholder prices (3 and 15 USD per million tokens). Not measured against a live model."],
-    ["Failures", f"stage failure rate {pct(S['stage_failure_rate'])}; schema errors (store / record) {S['evidence_store_schema_errors']} / {S['decision_record_schema_errors']}; rejected or regenerated arbiter outputs {S['arbiter_outputs_rejected_or_regenerated']} (rule arbiter)"],
-    ["Citations", f"{pct(T['citation_exist_rate'], 0)} exist (independent re-check); {S['citations_support_conclusion']['n_ok']} of {S['n_test_claims']} support the conclusion in an independent semantic check, "
-                  f"{S['citations_support_conclusion']['of_which_explicit_abstentions']} of them explicit abstentions (contract silent). No decision lacks a citation."],
-], [6.0, 11.0]))
-A(fig("fig_latency.png", 10.5, "Figure 8. Mean time per stage on the test split."))
-A(P("Limitations, by seriousness", H2))
+    ["Item", "Measured or estimated value"],
+    ["Latency per claim, test split (two CPU cores, no network)", f"Mean {lat['mean']:.1f} ms, median {lat['median']:.1f} ms, 95th percentile {lat['p95']:.0f} ms, maximum {lat['max']:.0f} ms. OCR of scanned estimates dominates (document reader: mean {doc_mean:.0f} ms, 95th percentile {doc_p95:.0f} ms)"],
+    ["Throughput", f"About {1000 / lat['mean']:.0f} claims per second per process on this hardware"],
+    ["External cost per claim, default pipeline", "None: no language model and no external service"],
+    ["Cost per claim, optional language-model arbiter (estimate)", f"About {cost['est_input_tokens']} input and {cost['est_output_tokens']} output tokens, or USD {cost['est_llm_arbiter_cost_usd_per_claim']:.4f} at assumed prices of 3 and 15 USD per million tokens; not measured against a live model"],
+    ["Failures", f"Stage failure rate {pct(S['stage_failure_rate'])}; schema errors (store / record) {S['evidence_store_schema_errors']} / {S['decision_record_schema_errors']}; arbiter outputs rejected or regenerated {S['arbiter_outputs_rejected_or_regenerated']}"],
+    ["Citations", f"{pct(T['citation_exist_rate'], 0)} exist; {S['citations_support_conclusion']['n_ok']} of {S['n_test_claims']} decisions are supported by their citations according to an independent check, {S['citations_support_conclusion']['of_which_explicit_abstentions']} of them explicit abstentions where the contract is silent"],
+], [5.6, 10.4], caption="<b>Table 9.</b> Processing time, cost and failure rates."))
+A(fig("fig_latency.png", 12.0, "Mean processing time per stage on the test split."))
+
+# ================================================================== 12 limitations
+A(P("12. Limitations", H1))
+A(P("The limitations are listed in decreasing order of importance."))
 A(bullets([
-    "<b>Synthetic, self-generated evaluation.</b> The most important limit. Labels, data and detectors share their authors' assumptions. Real claims will contain cases we did not imagine.",
-    "<b>No real damage detection.</b> VehiDE was not run and no detector is bundled. SVG photos are analysed by geometry; raster photos are \"unassessed\", so in practice any claim with real photos goes to human review until a detector is plugged in.",
-    "<b>Fraud weights are uncalibrated priors</b> and the signals encode our guesses (for example, an estimate dated before the incident is treated as material). No real fraud data was available.",
-    f"<b>Fraud recall at the routing level is {fs['recall']:.2f}</b>, with hard fraud caught {pct(caught_hard / len(hard_f), 0)} of the time. The system relies on humans for the rest, and on the signal list to help them.",
-    f"<b>Lexical contract retrieval.</b> Recall@1 is {ret['recall_at_1']:.2f}; paraphrases with no shared words can miss. The contract has five clauses, so retrieval is easy here; a long contract would need embeddings and a re-ranker.",
-    "<b>Validator L3 coverage is partial.</b> Covered and not-covered rationale steps carry assertions on evidence attributes; the \"contradictions\" step of a fraud review cites its evidence but has no assertion.",
-    "<b>Language and format coverage.</b> French and English text only; no handwriting, no multi-vehicle claims, no other documents (police report, witness statement); unknown file types are flagged and block automatic payment.",
-    "<b>Design choices that favour safety over automation</b>: unknown stays unknown, missing evidence is never low risk, an unprocessed file blocks automatic payment. Payout-related signals are skipped on contract declines (a disclosed choice that could hide a pattern in declined claims).",
-    "<b>Metric correction after the test run.</b> The first version of the independent \"citations support the conclusion\" check scored 290 of 300 because it required a clause on every undetermined record and wrongly flagged 10 explicit abstentions. We corrected the definition and report both numbers.",
-    "<b>Not measured:</b> the LLM arbiter against a live model, adversarial manipulation of documents, bias or fairness across policyholder groups, performance under load, privacy and security controls of a real deployment.",
+    "<b>Self-generated evaluation data.</b> Labels, data and detectors share the assumptions of their authors. Real claims will contain cases "
+    "that we did not anticipate, and the reported figures should be read as a measure of internal consistency rather than of field performance.",
+    "<b>No trained damage detection.</b> The VehiDE dataset was not used and no detector is bundled. Vector photographs are analysed "
+    "geometrically, whereas raster photographs are only checked for quality and are reported as not assessed; in practice, any claim with real "
+    "photographs is therefore sent to human review until a detector is connected.",
+    "<b>Uncalibrated fraud weights.</b> The signals and their weights encode expert judgement; no labelled fraud data was available.",
+    f"<b>Limited fraud recall at the routing level</b> ({fs['recall']:.2f} overall and {pct(caught_hard / len(hard_f), 0)} for hard cases). "
+    "The system relies on handlers, assisted by the listed signals, for the remainder.",
+    f"<b>Lexical contract retrieval</b> (recall at rank one {ret['recall_at_1']:.2f}). Paraphrases without shared vocabulary can be missed; a "
+    "longer contract would require dense retrieval and re-ranking.",
+    "<b>Partial coverage of the level-3 validator.</b> The contradiction step of a fraud referral cites its evidence but carries no "
+    "machine-checked assertion.",
+    "<b>Language and format coverage.</b> French and English only; no handwriting, multi-vehicle claims, police reports or witness statements.",
+    "<b>Design choices that favour safety over automation.</b> Unknown values remain unknown, missing evidence is never treated as low risk, "
+    "and an unprocessed file blocks automatic payment. Payout-related signals are not evaluated for claims declined on contractual grounds.",
+    "<b>Metric correction after the test run.</b> The first version of the independent citation-support check counted 290 of 300 decisions as "
+    "supported because it wrongly required a clause in ten explicit abstentions. The definition was corrected; both values are reported.",
+    "<b>Not measured:</b> the language-model arbiter against a live model, adversarial manipulation of documents, fairness across groups of "
+    "policyholders, behaviour under load, and the privacy and security controls of a production deployment.",
 ]))
 
-# ------------------------------------------------------------------ 13 challenges / future
-A(P("13. Challenges and future improvements", H1))
-A(P("Challenges we met", H2))
-A(bullets([
-    "<b>No labelled data at scale.</b> Four supplied cases cannot measure anything, and VehiDE was unreachable. We built a generator, then had to keep it honest: labels from latent scenarios rather than thresholds, overlapping noise, separate dev and test seeds, and a clear statement of what the results mean.",
-    "<b>Keeping the arbiter blind</b> while giving it enough information to explain itself. The fix was to put everything a decision needs, including errors, signal hits and consistency issues, into the store, and to validate citations mechanically.",
-    "<b>Absence of evidence.</b> The first design treated a claim with nothing suspicious as low risk, which approved claims with no estimate. We added an evidence-sufficiency notion (clause C-03) and the <i>unknown</i> risk level.",
-    "<b>Bilingual, negation-aware text.</b> \"Panne moteur, aucun choc\" and \"sans collision\" must not read as collisions; dates are day-first; amounts use both EU and US separators.",
-    "<b>Scans.</b> Our scanned estimates were first classified as photos (scan extraction scored 0 of 21 on dev) until we separated document scans from damage photos.",
-    "<b>Honest metrics.</b> Weak amount gaps first caused many unnecessary reviews on dev; we changed how they count in the consistency check on dev evidence, and we disclose that change instead of presenting the final numbers as untouched.",
-    "<b>Bugs found by our own tests.</b> A file with an unknown extension declared as a document was silently ignored and the claim stayed auto-approved; the perturbation suite found it, and any unprocessed attachment now blocks automatic payment.",
-]))
-A(P("Future improvements, in the order we would do them", H2))
-A(bullets([
-    "<b>Plug in a real damage detector</b> trained on VehiDE (instance segmentation or detection) behind the existing <font name='DVM'>DamageDetector</font> interface, then re-run the evaluation on real photos; measure severity and zone accuracy against annotations.",
-    "<b>Calibrate the fraud score on real, labelled claims</b> (for example logistic or isotonic calibration of the noisy-OR output) while keeping per-signal explanations; tune routing thresholds against the actual cost of a missed review versus a review.",
-    "<b>Raise hard-fraud recall</b> with signal interactions (an amount gap together with a zone mismatch), reviewer feedback loops and active learning, and add cross-claim signals (duplicate or re-used documents, repeated garages) with proper privacy review.",
-    "<b>Evaluate the LLM arbiter on a live model</b> with the existing validator, measuring regeneration rate, rejection rate and citation support; add L3 assertions for contradiction steps.",
-    "<b>Better retrieval</b> (embeddings plus re-ranking) once contracts are longer; support more languages and document types (police report, witness statement); handle multi-vehicle claims.",
-    "<b>Operations</b>: reviewer interface with the evidence table and one-click citation navigation (the demo UI has a first version), monitoring of route mix and drift, audit log, fairness and bias review, security and data-retention controls.",
-]))
+# ================================================================== 13 challenges / future
+A(P("13. Challenges and Future Work", H1))
+A(P("The main challenge was the absence of labelled data at scale. Four reference cases cannot support measurement, and the recommended "
+    "dataset was unreachable. We therefore built a generator and constrained it to remain informative: labels derived from latent scenarios "
+    "rather than from thresholds, overlapping noise, separate development and test seeds, and an explicit statement of what the resulting "
+    "figures mean. A second challenge was to keep the arbiter blind while giving it enough information to justify its decisions; the solution "
+    "was to place everything a decision requires, including errors, signal details and consistency issues, in the evidence store, and to "
+    "validate citations mechanically. A third concerned the absence of evidence: an early design classified a claim with nothing suspicious as "
+    "low risk and therefore approved claims without an estimate, which led to the evidence-sufficiency rule (clause C-03) and the unknown risk "
+    "level. Bilingual, negation-aware text processing, the separation of scanned estimates from damage photographs, and a bug in which an "
+    "attachment of unknown type was silently ignored (found by the perturbation suite and corrected) completed the list."))
+A(P("Future work, in order of priority, comprises: training a damage detector on VehiDE and connecting it through the existing detector "
+    "interface, followed by a re-evaluation on real photographs; calibrating the fraud index on labelled claims while preserving per-signal "
+    "explanations, and tuning the routing thresholds against the actual cost of a missed review; improving the recall of hard fraud through "
+    "signal interactions, reviewer feedback and cross-claim signals subject to privacy review; evaluating the language-model arbiter against a "
+    "live model and extending level-3 assertions to contradiction steps; adopting dense retrieval with re-ranking for longer contracts; and "
+    "adding the operational components of a deployment, namely a reviewer interface, monitoring of the route mix and of drift, an audit log, "
+    "and fairness, security and data-retention reviews."))
 
-# ------------------------------------------------------------------ 14 self-assessment
-A(P("14. Self-assessment: strengths and weaknesses", H1))
+# ================================================================== 14 self-assessment
+A(P("14. Self-Assessment", H1))
 A(table([
-    ["Dimension", "Strength", "Weakness"],
-    ["Explainability and traceability", "Every statement cites ids; validator at three levels; per-signal explanations; stage trace; blind-check reproducible", "L3 assertions missing on fraud-contradiction steps; explanations are templated text"],
-    ["Safety", f"0 false approvals and 0 missed reviews on {T['n']} test and {rb['n']} perturbed claims; unknown stays unknown; unprocessed files block payment", "Safety depends on rules we wrote; unverified on real data"],
-    ["Multimodality", "Text, PDF text layer, OCR scans, SVG and raster photos, bilingual form text", "No real damage detection; scan and image tests are template-based"],
-    ["Fraud triage", f"Good separation (AUC {T['fraud_auc']:.2f}); easy fraud caught {pct(caught_easy / len(easy_f), 0)}; precision {fs['precision']:.2f}", f"Routing recall {fs['recall']:.2f}; hard fraud {pct(caught_hard / len(hard_f), 0)}; weights uncalibrated"],
-    ["Robustness", f"13 perturbations, {rb['n']} cases, 0 crashes; graceful degradation without Tesseract", "Only perturbations we thought of"],
-    ["Evaluation quality", "Separate seeds, frozen code, baselines, ablations, disclosed corrections", "Self-generated data; small fraud sample (68)"],
-    ["Engineering", f"{N_TESTS} offline tests, schemas, CLI, API, UI; deterministic; no download", "LLM backend untested live; no load or security testing"],
-], [3.2, 7.2, 6.6]))
+    ["Dimension", "Strengths", "Weaknesses"],
+    ["Explainability and traceability", "Every statement cites identifiers; three-level validator; per-signal explanations; stage trace; reproducible blindness check",
+     "Level-3 assertions absent on contradiction steps; explanations are templated"],
+    ["Safety", f"No false approval and no missed review on {T['n']} test claims and {rb['n']} perturbed claims; unprocessed files block payment",
+     "Relies on rules written by the team; not verified on real data"],
+    ["Multimodality", "Form text in two languages, PDF text layer, OCR of scans, vector and raster photographs, cross-modal consistency checks",
+     "No trained damage detection; scan and image tests rely on templates"],
+    ["Fraud triage", f"Strong separation (AUC {T['fraud_auc']:.2f}); precision {fs['precision']:.2f}; easy fraud referred in {pct(caught_easy / len(easy_f), 0)} of cases",
+     f"Routing recall {fs['recall']:.2f}; hard fraud {pct(caught_hard / len(hard_f), 0)}; uncalibrated weights"],
+    ["Robustness", f"Thirteen perturbations, {rb['n']} cases, no crash; graceful degradation without OCR", "Covers only the perturbations we anticipated"],
+    ["Evaluation", "Separate seeds, frozen code, baselines, ablation, disclosed corrections", f"Self-generated data; small fraud sample ({n_fraud} claims)"],
+    ["Engineering", f"{N_TESTS} offline tests, schemas, command line, API and web demonstration; deterministic", "Language-model backend not tested live; no load or security testing"],
+], [3.4, 6.6, 6.0], caption="<b>Table 10.</b> Strengths and weaknesses."))
 
-# ------------------------------------------------------------------ appendix
-A(P("Appendix. Reproducing the results", H1))
-A(P("python -m venv .venv &amp;&amp; source .venv/bin/activate<br/>pip install -e \".[api,eval,dev]\"   # optional: apt-get install tesseract-ocr<br/>pytest<br/>python -m vericlaim demo<br/>python -m vericlaim eval<br/>"
-    "python scripts/supplementary_checks.py &amp;&amp; python scripts/make_results_md.py &amp;&amp; python scripts/make_figures.py<br/>python scripts/build_report.py<br/>python -m vericlaim serve   # http://127.0.0.1:8000", MONO))
-A(P("<b>References.</b> Robertson, S. and Zaragoza, H. (2009), The Probabilistic Relevance Framework: BM25 and Beyond, Foundations and Trends in Information Retrieval 3(4). "
-    "Cormack, G., Clarke, C. and Buettcher, S. (2009), Reciprocal Rank Fusion outperforms Condorcet and individual rank learning methods, SIGIR. "
-    "Pearl, J. (1988), Probabilistic Reasoning in Intelligent Systems (noisy-OR). Tesseract OCR (Apache-2.0). VehiDE dataset as described in the kit's <font name='DVM'>data/vehide/README.md</font>.", SMALL))
+# ================================================================== references, appendix
+A(P("References", H1))
+for r in [
+    "Cormack, G. V., Clarke, C. L. A., and Buettcher, S. (2009). Reciprocal rank fusion outperforms Condorcet and individual rank learning "
+    "methods. <i>Proceedings of the 32nd International ACM SIGIR Conference</i>, 758-759.",
+    "Pearl, J. (1988). <i>Probabilistic Reasoning in Intelligent Systems: Networks of Plausible Inference</i>. Morgan Kaufmann.",
+    "Robertson, S., and Zaragoza, H. (2009). The probabilistic relevance framework: BM25 and beyond. <i>Foundations and Trends in "
+    "Information Retrieval</i>, 3(4), 333-389.",
+    "Smith, R. (2007). An overview of the Tesseract OCR engine. <i>Proceedings of the Ninth International Conference on Document Analysis "
+    "and Recognition</i>, 629-633.",
+]:
+    A(P(r, REF))
+A(P("Appendix A. Reproducing the Results", H1))
+for line in ['python -m venv .venv', 'pip install -e ".[api,eval,dev]"', 'pytest', 'python -m vericlaim demo', 'python -m vericlaim eval',
+             'python scripts/supplementary_checks.py', 'python scripts/make_results_md.py', 'python scripts/make_figures.py',
+             'python scripts/build_report.py', 'python -m vericlaim serve        # http://127.0.0.1:8000']:
+    A(P(esc(line), MONO))
+A(P("Appendix B. Tools", H1))
+A(P("No external AI service or API key is required to install, test or run the prototype. The team used an AI coding assistant (Claude, "
+    "Anthropic) during development for implementation support and code review; design choices, tests and results were reviewed and "
+    "validated by the team."))
 
-doc = BaseDocTemplate(str(OUT), pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm, topMargin=1.8 * cm, bottomMargin=2.1 * cm,
-                      title="VeriClaim: explainable claim triage (final report)", author=TEAM["team_name"], subject="HackShield Graduate Hackathon 2026, challenge E2")
-doc.addPageTemplates([PageTemplate(id="p", frames=[Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id="f", leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)], onPage=pagefn)])
+doc = BaseDocTemplate(str(OUT), pagesize=A4, leftMargin=2.5 * cm, rightMargin=2.5 * cm, topMargin=2.5 * cm, bottomMargin=2.3 * cm,
+                      title="VeriClaim: Explainable and Traceable Triage of Motor-Insurance Claims", author=f"Team {TEAM['team_name']}",
+                      subject="HackShield Graduate Hackathon 2026, Challenge E2")
+doc.addPageTemplates([PageTemplate(id="p", frames=[Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id="f",
+                                                         leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)], onPage=pagefn)])
 doc.build(story)
 print("wrote", OUT, "| placeholders left in team table:", len(placeholders))

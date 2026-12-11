@@ -28,13 +28,13 @@ INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 SEQ = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
 CMAP = LinearSegmentedColormap.from_list("seq_blue", SEQ)
 
-for f in ("Inter", "DejaVu Sans"):
+for f in ("Liberation Serif", "DejaVu Serif"):
     if any(f == x.name for x in font_manager.fontManager.ttflist):
         plt.rcParams["font.family"] = f
         break
 plt.rcParams.update({"font.size": 9.5, "axes.edgecolor": AXIS, "axes.labelcolor": INK2, "xtick.color": INK2, "ytick.color": INK2,
                      "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 1, "figure.dpi": 100, "savefig.dpi": 220,
-                     "text.color": INK, "axes.titlecolor": INK, "axes.titlesize": 11, "axes.titleweight": "semibold", "axes.titlelocation": "left"})
+                     "text.color": INK, "axes.titlecolor": INK, "axes.titlesize": 11, "axes.titleweight": "bold", "axes.titlelocation": "left"})
 
 M = json.loads((RES / "metrics.json").read_text())
 T, D = M["test"], M["dev"]
